@@ -1,0 +1,4380 @@
+<!doctype html>
+<html lang="hi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🏪 Smart Baniya Ledger System</title>
+    <style>
+      /* ==================== RESET & BASE ==================== */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --primary: #1a73e8;
+        --primary-dark: #1557b0;
+        --success: #28a745;
+        --danger: #dc3545;
+        --warning: #ffc107;
+        --dark: #1a1a2e;
+        --light: #f0f2f5;
+        --sidebar-width: 250px;
+      }
+
+      body {
+        font-family: "Segoe UI", sans-serif;
+        background: var(--light);
+        color: #333;
+        overflow-x: hidden;
+      }
+
+      /* ==================== SCROLLBAR ==================== */
+      ::-webkit-scrollbar {
+        width: 5px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--primary);
+        border-radius: 3px;
+      }
+
+      /* ==================== AUTH PAGES ==================== */
+      .auth-page {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #1a73e8, #0d47a1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .auth-box {
+        background: white;
+        border-radius: 20px;
+        padding: 40px;
+        width: 100%;
+        max-width: 420px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        animation: slideUp 0.4s ease;
+      }
+
+      .auth-logo {
+        text-align: center;
+        margin-bottom: 25px;
+      }
+
+      .auth-logo .emoji {
+        font-size: 3.5rem;
+        display: block;
+        margin-bottom: 8px;
+      }
+      .auth-logo h1 {
+        color: var(--primary);
+        font-size: 1.8rem;
+      }
+      .auth-logo p {
+        color: #888;
+        font-size: 14px;
+        margin-top: 4px;
+      }
+
+      /* ==================== LAYOUT ==================== */
+      .app-layout {
+        display: flex;
+        min-height: 100vh;
+      }
+
+      /* ==================== SIDEBAR ==================== */
+      .sidebar {
+        width: var(--sidebar-width);
+        background: linear-gradient(180deg, #1a1a2e, #16213e);
+        height: 100vh;
+        position: fixed;
+        left: 0;
+        top: 0;
+        display: flex;
+        flex-direction: column;
+        z-index: 100;
+        overflow-y: auto;
+        transition: transform 0.3s;
+      }
+
+      .sidebar-logo {
+        padding: 20px;
+        text-align: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .sidebar-logo .emoji {
+        font-size: 2.5rem;
+        display: block;
+      }
+      .sidebar-logo h2 {
+        color: white;
+        font-size: 1rem;
+        margin: 6px 0 2px;
+      }
+      .sidebar-logo p {
+        color: #aaa;
+        font-size: 11px;
+      }
+
+      .nav-item {
+        width: 100%;
+        padding: 13px 20px;
+        background: transparent;
+        border: none;
+        border-left: 3px solid transparent;
+        color: #aaa;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+        font-size: 14px;
+        font-family: inherit;
+        font-weight: 400;
+        transition: all 0.2s;
+        text-align: left;
+      }
+
+      .nav-item:hover {
+        color: white;
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      .nav-item.active {
+        color: white;
+        background: linear-gradient(
+          90deg,
+          rgba(26, 115, 232, 0.4),
+          transparent
+        );
+        border-left-color: var(--primary);
+        font-weight: 600;
+      }
+
+      .nav-item .nav-icon {
+        font-size: 1.1rem;
+        min-width: 20px;
+      }
+
+      .sidebar-user {
+        margin-top: auto;
+        padding: 15px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .user-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      .user-avatar {
+        width: 38px;
+        height: 38px;
+        background: var(--primary);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 700;
+        font-size: 14px;
+        flex-shrink: 0;
+      }
+
+      .user-name {
+        color: white;
+        font-size: 13px;
+        font-weight: 500;
+      }
+      .user-mobile {
+        color: #aaa;
+        font-size: 11px;
+      }
+
+      .logout-btn {
+        width: 100%;
+        padding: 8px;
+        background: rgba(220, 53, 69, 0.2);
+        border: 1px solid rgba(220, 53, 69, 0.3);
+        border-radius: 8px;
+        color: #ff6b6b;
+        cursor: pointer;
+        font-family: inherit;
+        font-size: 13px;
+      }
+
+      .logout-btn:hover {
+        background: rgba(220, 53, 69, 0.3);
+      }
+
+      /* ==================== MAIN CONTENT ==================== */
+      .main-content {
+        margin-left: var(--sidebar-width);
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+
+      /* ==================== HEADER ==================== */
+      .header {
+        height: 62px;
+        background: white;
+        border-bottom: 1px solid #eee;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 25px;
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      }
+
+      .header h2 {
+        font-size: 1.15rem;
+        color: #333;
+      }
+
+      .header-right {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+
+      .header-time {
+        text-align: right;
+      }
+      .header-time .time {
+        font-size: 14px;
+        font-weight: 600;
+        color: #333;
+        display: block;
+      }
+      .header-time .date {
+        font-size: 11px;
+        color: #888;
+        display: block;
+      }
+
+      /* ==================== PAGE CONTENT ==================== */
+      .page-content {
+        padding: 22px;
+        flex: 1;
+      }
+
+      /* ==================== CARDS ==================== */
+      .card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+        padding: 20px;
+        margin-bottom: 20px;
+      }
+
+      .card-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      /* ==================== STAT CARDS ==================== */
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+
+      .stat-card {
+        border-radius: 14px;
+        padding: 18px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        color: white;
+      }
+
+      .stat-card.blue {
+        background: linear-gradient(135deg, #1a73e8, #1557b0);
+      }
+      .stat-card.green {
+        background: linear-gradient(135deg, #28a745, #1e7e34);
+      }
+      .stat-card.orange {
+        background: linear-gradient(135deg, #ff6b35, #e55a24);
+      }
+      .stat-card.red {
+        background: linear-gradient(135deg, #dc3545, #bd2130);
+      }
+      .stat-card.purple {
+        background: linear-gradient(135deg, #6f42c1, #5a32a3);
+      }
+
+      .stat-icon {
+        font-size: 2.2rem;
+        opacity: 0.9;
+      }
+      .stat-info h3 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin: 0;
+      }
+      .stat-info p {
+        font-size: 12px;
+        opacity: 0.9;
+        margin: 2px 0 0;
+      }
+
+      /* ==================== GRIDS ==================== */
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 16px;
+      }
+      .grid-4 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr 1fr;
+        gap: 16px;
+      }
+
+      /* ==================== FORMS ==================== */
+      .form-group {
+        margin-bottom: 14px;
+      }
+      .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #555;
+      }
+
+      .form-control {
+        width: 100%;
+        padding: 10px 13px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 14px;
+        outline: none;
+        transition: border-color 0.2s;
+        background: white;
+      }
+
+      .form-control:focus {
+        border-color: var(--primary);
+      }
+      select.form-control {
+        cursor: pointer;
+      }
+      textarea.form-control {
+        resize: vertical;
+        min-height: 80px;
+      }
+
+      /* ==================== BUTTONS ==================== */
+      .btn {
+        padding: 9px 18px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s;
+        text-decoration: none;
+      }
+
+      .btn:hover {
+        transform: translateY(-1px);
+        opacity: 0.9;
+      }
+      .btn:active {
+        transform: translateY(0);
+      }
+
+      .btn-primary {
+        background: var(--primary);
+        color: white;
+      }
+      .btn-success {
+        background: var(--success);
+        color: white;
+      }
+      .btn-danger {
+        background: var(--danger);
+        color: white;
+      }
+      .btn-warning {
+        background: var(--warning);
+        color: #333;
+      }
+      .btn-info {
+        background: #17a2b8;
+        color: white;
+      }
+      .btn-dark {
+        background: #343a40;
+        color: white;
+      }
+
+      .btn-outline {
+        background: transparent;
+        border: 2px solid var(--primary);
+        color: var(--primary);
+      }
+
+      .btn-sm {
+        padding: 6px 12px;
+        font-size: 12px;
+      }
+      .btn-lg {
+        padding: 13px 26px;
+        font-size: 15px;
+      }
+      .btn-block {
+        width: 100%;
+        justify-content: center;
+      }
+
+      /* ==================== TABLES ==================== */
+      .table-wrap {
+        overflow-x: auto;
+        border-radius: 8px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+
+      thead {
+        background: linear-gradient(
+          135deg,
+          var(--primary),
+          var(--primary-dark)
+        );
+      }
+      thead th {
+        color: white;
+        padding: 11px 14px;
+        text-align: left;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+
+      tbody tr {
+        border-bottom: 1px solid #f0f0f0;
+        transition: background 0.15s;
+      }
+      tbody tr:hover {
+        background: #f8f9ff;
+      }
+      tbody td {
+        padding: 11px 14px;
+        vertical-align: middle;
+      }
+
+      /* ==================== BADGES ==================== */
+      .badge {
+        padding: 3px 9px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .badge-success {
+        background: #d4edda;
+        color: #155724;
+      }
+      .badge-danger {
+        background: #f8d7da;
+        color: #721c24;
+      }
+      .badge-warning {
+        background: #fff3cd;
+        color: #856404;
+      }
+      .badge-info {
+        background: #d1ecf1;
+        color: #0c5460;
+      }
+      .badge-primary {
+        background: #cce5ff;
+        color: #004085;
+      }
+
+      /* ==================== ALERTS ==================== */
+      .alert {
+        padding: 11px 15px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        font-size: 13px;
+      }
+
+      .alert-success {
+        background: #d4edda;
+        color: #155724;
+        border-left: 4px solid #28a745;
+      }
+      .alert-danger {
+        background: #f8d7da;
+        color: #721c24;
+        border-left: 4px solid #dc3545;
+      }
+      .alert-warning {
+        background: #fff3cd;
+        color: #856404;
+        border-left: 4px solid #ffc107;
+      }
+      .alert-info {
+        background: #d1ecf1;
+        color: #0c5460;
+        border-left: 4px solid #17a2b8;
+      }
+
+      /* ==================== MODAL ==================== */
+      .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        animation: fadeIn 0.2s ease;
+        padding: 15px;
+      }
+
+      .modal {
+        background: white;
+        border-radius: 16px;
+        width: 100%;
+        max-width: 580px;
+        max-height: 90vh;
+        overflow-y: auto;
+        animation: slideUp 0.3s ease;
+      }
+
+      .modal-lg {
+        max-width: 750px;
+      }
+      .modal-sm {
+        max-width: 420px;
+      }
+
+      .modal-header {
+        padding: 18px 22px;
+        border-bottom: 1px solid #eee;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        background: white;
+        z-index: 1;
+      }
+
+      .modal-header h3 {
+        font-size: 1rem;
+        color: #333;
+      }
+
+      .modal-close {
+        background: none;
+        border: none;
+        font-size: 1.4rem;
+        cursor: pointer;
+        color: #888;
+        line-height: 1;
+      }
+
+      .modal-close:hover {
+        color: #333;
+      }
+      .modal-body {
+        padding: 22px;
+      }
+
+      .modal-footer {
+        padding: 14px 22px;
+        border-top: 1px solid #eee;
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+      }
+
+      /* ==================== LOADING ==================== */
+      .loading {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        padding: 40px;
+        gap: 12px;
+        color: #888;
+      }
+
+      .spinner {
+        width: 36px;
+        height: 36px;
+        border: 3px solid #e0e0e0;
+        border-top-color: var(--primary);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+
+      /* ==================== NOTIFICATIONS ==================== */
+      .notif-container {
+        position: fixed;
+        top: 75px;
+        right: 20px;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        max-width: 320px;
+      }
+
+      .notif {
+        padding: 12px 16px;
+        border-radius: 10px;
+        color: white;
+        font-size: 13px;
+        font-weight: 500;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        animation: slideLeft 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .notif-success {
+        background: #28a745;
+      }
+      .notif-error {
+        background: #dc3545;
+      }
+      .notif-warning {
+        background: #ff6b35;
+      }
+
+      /* ==================== AMOUNT COLORS ==================== */
+      .amt-positive {
+        color: #28a745;
+        font-weight: 600;
+      }
+      .amt-negative {
+        color: #dc3545;
+        font-weight: 600;
+      }
+      .amt-neutral {
+        color: #666;
+        font-weight: 600;
+      }
+
+      /* ==================== EMPTY STATE ==================== */
+      .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: #888;
+      }
+
+      .empty-state .empty-icon {
+        font-size: 3rem;
+        margin-bottom: 10px;
+        display: block;
+      }
+      .empty-state p {
+        font-size: 14px;
+        margin-bottom: 15px;
+      }
+
+      /* ==================== WELCOME BANNER ==================== */
+      .welcome-banner {
+        background: linear-gradient(135deg, #1a73e8, #0d47a1);
+        border-radius: 14px;
+        padding: 22px;
+        color: white;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .welcome-banner h2 {
+        margin: 0 0 4px;
+        font-size: 1.2rem;
+      }
+      .welcome-banner p {
+        margin: 0;
+        opacity: 0.9;
+        font-size: 13px;
+      }
+      .welcome-banner .banner-icon {
+        font-size: 3.5rem;
+        opacity: 0.8;
+      }
+
+      /* ==================== SALE ITEMS ==================== */
+      .sale-items-container {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 15px;
+      }
+
+      .sale-item-row {
+        background: white;
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 10px;
+        border: 1px solid #e0e0e0;
+      }
+
+      .sale-item-row:last-child {
+        margin-bottom: 0;
+      }
+
+      /* ==================== TOTAL BOX ==================== */
+      .total-box {
+        background: #1a1a2e;
+        color: white;
+        border-radius: 12px;
+        padding: 18px;
+        margin-bottom: 15px;
+      }
+
+      .total-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+        font-size: 14px;
+      }
+
+      .total-row:last-child {
+        margin-bottom: 0;
+      }
+
+      .total-row.big {
+        font-size: 1.2rem;
+        font-weight: 700;
+        border-top: 1px solid rgba(255, 255, 255, 0.2);
+        padding-top: 10px;
+        margin-top: 8px;
+      }
+
+      .total-big-amount {
+        color: #ffd700;
+      }
+
+      /* ==================== CHART BAR ==================== */
+      .chart-container {
+        display: flex;
+        align-items: flex-end;
+        gap: 6px;
+        height: 180px;
+        padding: 10px 0;
+        overflow-x: auto;
+      }
+
+      .chart-bar-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        min-width: 30px;
+        flex: 1;
+      }
+
+      .chart-bar-label {
+        font-size: 10px;
+        color: #888;
+      }
+
+      .chart-bar {
+        width: 100%;
+        background: linear-gradient(to top, #1a73e8, #4da6ff);
+        border-radius: 4px 4px 0 0;
+        min-height: 4px;
+        cursor: pointer;
+        transition: opacity 0.2s;
+      }
+
+      .chart-bar:hover {
+        opacity: 0.8;
+      }
+      .chart-bar-val {
+        font-size: 9px;
+        color: #888;
+      }
+
+      /* ==================== STOCK BAR ==================== */
+      .stock-bar-wrap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .stock-bar-bg {
+        flex: 1;
+        height: 8px;
+        background: #e0e0e0;
+        border-radius: 4px;
+      }
+
+      .stock-bar-fill {
+        height: 100%;
+        border-radius: 4px;
+        transition: width 0.3s;
+      }
+
+      /* ==================== VOICE BTN ==================== */
+      .voice-btn {
+        width: 55px;
+        height: 55px;
+        border-radius: 50%;
+        background: var(--primary);
+        color: white;
+        border: none;
+        cursor: pointer;
+        font-size: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 12px rgba(26, 115, 232, 0.4);
+        transition: all 0.2s;
+        margin: 0 auto;
+      }
+
+      .voice-btn.recording {
+        background: #dc3545;
+        animation: pulse 1s infinite;
+      }
+
+      /* ==================== QUICK ACTIONS ==================== */
+      .quick-action {
+        padding: 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        font-weight: 500;
+        font-family: inherit;
+        border: 1px solid;
+        transition: all 0.2s;
+        width: 100%;
+        text-align: left;
+        margin-bottom: 8px;
+      }
+
+      /* ==================== PAYMENT SPLIT ==================== */
+      .pay-split {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 15px;
+      }
+
+      .pay-box {
+        padding: 12px;
+        border-radius: 8px;
+        text-align: center;
+      }
+
+      .pay-box p {
+        margin: 0 0 4px;
+        font-size: 11px;
+      }
+      .pay-box h4 {
+        margin: 0;
+        font-size: 1rem;
+      }
+
+      /* ==================== ANIMATIONS ==================== */
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes slideUp {
+        from {
+          transform: translateY(25px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+      @keyframes slideLeft {
+        from {
+          transform: translateX(50px);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.08);
+        }
+      }
+
+      /* ==================== RESPONSIVE ==================== */
+      @media (max-width: 900px) {
+        .stats-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .grid-3 {
+          grid-template-columns: 1fr 1fr;
+        }
+        .grid-4 {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      @media (max-width: 650px) {
+        .sidebar {
+          transform: translateX(-100%);
+        }
+        .sidebar.mobile-open {
+          transform: translateX(0);
+        }
+        .main-content {
+          margin-left: 0;
+        }
+        .stats-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .grid-2,
+        .grid-3,
+        .grid-4 {
+          grid-template-columns: 1fr;
+        }
+        .page-content {
+          padding: 15px;
+        }
+        .pay-split {
+          grid-template-columns: 1fr 1fr;
+        }
+        .menu-toggle {
+          display: flex !important;
+        }
+      }
+
+      .menu-toggle {
+        display: none;
+        background: none;
+        border: none;
+        font-size: 1.4rem;
+        cursor: pointer;
+        margin-right: 10px;
+      }
+
+      .mobile-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 99;
+      }
+
+      .mobile-overlay.show {
+        display: block;
+      }
+
+      /* ==================== MISC ==================== */
+      .divider {
+        border: none;
+        border-top: 1px solid #eee;
+        margin: 15px 0;
+      }
+      .text-center {
+        text-align: center;
+      }
+      .text-right {
+        text-align: right;
+      }
+      .mb-10 {
+        margin-bottom: 10px;
+      }
+      .mb-15 {
+        margin-bottom: 15px;
+      }
+      .mt-10 {
+        margin-top: 10px;
+      }
+      .flex {
+        display: flex;
+        align-items: center;
+      }
+      .flex-between {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .gap-10 {
+        gap: 10px;
+      }
+      .gap-5 {
+        gap: 5px;
+      }
+      .w-100 {
+        width: 100%;
+      }
+
+      .customer-avatar {
+        width: 36px;
+        height: 36px;
+        background: linear-gradient(135deg, #1a73e8, #0d47a1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 700;
+        font-size: 13px;
+        flex-shrink: 0;
+      }
+
+      .profit-pill {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .profit-pos {
+        background: #d4edda;
+        color: #155724;
+      }
+      .profit-neg {
+        background: #f8d7da;
+        color: #721c24;
+      }
+
+      .search-box {
+        position: relative;
+      }
+
+      .search-box input {
+        padding-left: 36px;
+      }
+
+      .search-icon {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #888;
+        font-size: 14px;
+      }
+
+      .filter-row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin-bottom: 15px;
+      }
+
+      .filter-row .form-control {
+        margin-bottom: 0;
+      }
+
+      .tab-bar {
+        display: flex;
+        gap: 5px;
+        background: #f0f2f5;
+        padding: 5px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+      }
+
+      .tab-btn {
+        flex: 1;
+        padding: 8px;
+        border: none;
+        border-radius: 7px;
+        background: transparent;
+        cursor: pointer;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        color: #666;
+        transition: all 0.2s;
+      }
+
+      .tab-btn.active {
+        background: white;
+        color: var(--primary);
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+
+      .info-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid #f0f0f0;
+        font-size: 13px;
+      }
+
+      .info-row:last-child {
+        border-bottom: none;
+      }
+      .info-label {
+        color: #888;
+      }
+      .info-value {
+        font-weight: 600;
+      }
+
+      .page-hidden {
+        display: none;
+      }
+
+      .input-group {
+        display: flex;
+        gap: 8px;
+        align-items: flex-end;
+      }
+
+      .input-group .form-group {
+        margin-bottom: 0;
+        flex: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ==================== NOTIFICATION CONTAINER ==================== -->
+    <div class="notif-container" id="notifContainer"></div>
+
+    <!-- ==================== MOBILE OVERLAY ==================== -->
+    <div
+      class="mobile-overlay"
+      id="mobileOverlay"
+      onclick="closeSidebar()"
+    ></div>
+
+    <!-- ==================== APP ROOT ==================== -->
+    <div id="app"></div>
+
+    <script>
+      // ============================================================
+      //                    DATA STORE (LocalStorage)
+      // ============================================================
+      const DB = {
+        get: (key) => {
+          try {
+            return JSON.parse(localStorage.getItem("baniya_" + key)) || null;
+          } catch {
+            return null;
+          }
+        },
+        set: (key, val) =>
+          localStorage.setItem("baniya_" + key, JSON.stringify(val)),
+        remove: (key) => localStorage.removeItem("baniya_" + key),
+      };
+
+      // ============================================================
+      //                    STATE MANAGEMENT
+      // ============================================================
+      let APP_STATE = {
+        currentUser: null,
+        currentPage: "dashboard",
+        customers: [],
+        products: [],
+        transactions: [],
+        stocks: [],
+        notifications: [],
+      };
+
+      function loadState() {
+        APP_STATE.currentUser = DB.get("user");
+        APP_STATE.customers = DB.get("customers") || [];
+        APP_STATE.products = DB.get("products") || [];
+        APP_STATE.transactions = DB.get("transactions") || [];
+        APP_STATE.stocks = DB.get("stocks") || [];
+      }
+
+      function saveCustomers() {
+        DB.set("customers", APP_STATE.customers);
+      }
+      function saveProducts() {
+        DB.set("products", APP_STATE.products);
+      }
+      function saveTransactions() {
+        DB.set("transactions", APP_STATE.transactions);
+      }
+      function saveStocks() {
+        DB.set("stocks", APP_STATE.stocks);
+      }
+      function saveUser() {
+        DB.set("user", APP_STATE.currentUser);
+      }
+
+      // ============================================================
+      //                    UTILITY FUNCTIONS
+      // ============================================================
+      function generateId() {
+        return (
+          Date.now().toString(36) + Math.random().toString(36).substr(2, 5)
+        );
+      }
+
+      function generateBillNo() {
+        const d = new Date();
+        const count = APP_STATE.transactions.length + 1;
+        return `BL${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(count).padStart(4, "0")}`;
+      }
+
+      function formatMoney(n) {
+        return "₹" + (Number(n) || 0).toLocaleString("en-IN");
+      }
+
+      function formatDate(d) {
+        return new Date(d).toLocaleDateString("en-IN", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        });
+      }
+
+      function formatDateInput(d) {
+        return new Date(d).toISOString().split("T")[0];
+      }
+
+      function showNotif(msg, type = "success") {
+        const id = generateId();
+        const container = document.getElementById("notifContainer");
+        const el = document.createElement("div");
+        el.className = `notif notif-${type}`;
+        el.innerHTML = `
+        <span>${type === "success" ? "✅" : type === "error" ? "❌" : "⚠️"}</span>
+        <span>${msg}</span>
+    `;
+        container.appendChild(el);
+        setTimeout(() => {
+          if (el.parentNode) el.remove();
+        }, 3500);
+      }
+
+      function showLoading(containerId) {
+        document.getElementById(containerId).innerHTML = `
+        <div class="loading">
+            <div class="spinner"></div>
+            <span>Loading...</span>
+        </div>
+    `;
+      }
+
+      function confirmAction(msg) {
+        return window.confirm(msg);
+      }
+
+      // ============================================================
+      //                    RENDER MAIN APP
+      // ============================================================
+      function renderApp() {
+        loadState();
+        if (!APP_STATE.currentUser) {
+          renderAuthPage("login");
+        } else {
+          renderMainApp();
+        }
+      }
+
+      // ============================================================
+      //                    AUTH PAGES
+      // ============================================================
+      function renderAuthPage(mode) {
+        const app = document.getElementById("app");
+
+        if (mode === "login") {
+          app.innerHTML = `
+        <div class="auth-page">
+            <div class="auth-box">
+                <div class="auth-logo">
+                    <span class="emoji">🏪</span>
+                    <h1>Smart Baniya</h1>
+                    <p>Apna Digital Khata System</p>
+                </div>
+
+                <div id="authAlert"></div>
+
+                <form onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label>📱 Mobile Number</label>
+                        <input type="tel" class="form-control" id="loginMobile"
+                            placeholder="10 digit mobile number" maxlength="10" required
+                            value="">
+                    </div>
+                    <div class="form-group">
+                        <label>🔐 Password</label>
+                        <input type="password" class="form-control" id="loginPassword"
+                            placeholder="Password daliye" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg btn-block">
+                        🚀 Login Karo
+                    </button>
+                </form>
+
+                <p style="text-align:center; margin-top:18px; color:#666; font-size:13px;">
+                    Naya account?
+                    <button onclick="renderAuthPage('register')"
+                        style="background:none;border:none;color:var(--primary);cursor:pointer;font-weight:600;font-size:13px;">
+                        Register Karo
+                    </button>
+                </p>
+
+                <div class="alert alert-info" style="margin-top:15px; font-size:12px;">
+                    💡 Demo ke liye Register karo ya seedha account banao. Data aapke browser mein safe rahega.
+                </div>
+            </div>
+        </div>`;
+        } else {
+          app.innerHTML = `
+        <div class="auth-page">
+            <div class="auth-box">
+                <div class="auth-logo">
+                    <span class="emoji">🏪</span>
+                    <h1>Naya Account Banao</h1>
+                    <p>Smart Baniya Ledger</p>
+                </div>
+
+                <div id="authAlert"></div>
+
+                <form onsubmit="handleRegister(event)">
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>👤 Aapka Naam *</label>
+                            <input class="form-control" id="regName" placeholder="Poora naam" required>
+                        </div>
+                        <div class="form-group">
+                            <label>🏪 Dukan Ka Naam *</label>
+                            <input class="form-control" id="regShop" placeholder="Dukan naam" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>📱 Mobile Number *</label>
+                        <input type="tel" class="form-control" id="regMobile"
+                            placeholder="10 digit mobile" maxlength="10" required>
+                    </div>
+                    <div class="form-group">
+                        <label>🔐 Password *</label>
+                        <input type="password" class="form-control" id="regPassword"
+                            placeholder="Minimum 6 character" minlength="6" required>
+                    </div>
+                    <div class="form-group">
+                        <label>📍 Dukan Ka Address</label>
+                        <input class="form-control" id="regAddress" placeholder="Ghar / Dukan address">
+                    </div>
+                    <button type="submit" class="btn btn-success btn-lg btn-block">
+                        ✅ Account Banao
+                    </button>
+                </form>
+
+                <p style="text-align:center; margin-top:18px; color:#666; font-size:13px;">
+                    Already account hai?
+                    <button onclick="renderAuthPage('login')"
+                        style="background:none;border:none;color:var(--primary);cursor:pointer;font-weight:600;font-size:13px;">
+                        Login Karo
+                    </button>
+                </p>
+            </div>
+        </div>`;
+        }
+      }
+
+      function handleLogin(e) {
+        e.preventDefault();
+        const mobile = document.getElementById("loginMobile").value.trim();
+        const password = document.getElementById("loginPassword").value;
+        const alertEl = document.getElementById("authAlert");
+
+        const users = DB.get("all_users") || [];
+        const user = users.find((u) => u.mobile === mobile);
+
+        if (!user) {
+          alertEl.innerHTML = `<div class="alert alert-danger">❌ Mobile number registered nahi hai!</div>`;
+          return;
+        }
+
+        if (user.password !== btoa(password)) {
+          alertEl.innerHTML = `<div class="alert alert-danger">❌ Password galat hai!</div>`;
+          return;
+        }
+
+        APP_STATE.currentUser = {
+          id: user.id,
+          name: user.name,
+          shopName: user.shopName,
+          mobile: user.mobile,
+          address: user.address,
+        };
+        saveUser();
+        loadState();
+        renderMainApp();
+        showNotif(`Namaskar ${user.name} ji! Swagat hai 🙏`);
+      }
+
+      function handleRegister(e) {
+        e.preventDefault();
+        const alertEl = document.getElementById("authAlert");
+        const mobile = document.getElementById("regMobile").value.trim();
+        const name = document.getElementById("regName").value.trim();
+        const shopName = document.getElementById("regShop").value.trim();
+        const password = document.getElementById("regPassword").value;
+        const address = document.getElementById("regAddress").value.trim();
+
+        if (!/^[6-9]\d{9}$/.test(mobile)) {
+          alertEl.innerHTML = `<div class="alert alert-danger">❌ Valid 10 digit mobile number daliye!</div>`;
+          return;
+        }
+
+        const users = DB.get("all_users") || [];
+        if (users.find((u) => u.mobile === mobile)) {
+          alertEl.innerHTML = `<div class="alert alert-danger">❌ Ye mobile number already registered hai!</div>`;
+          return;
+        }
+
+        const newUser = {
+          id: generateId(),
+          name,
+          shopName,
+          mobile,
+          password: btoa(password),
+          address,
+        };
+        users.push(newUser);
+        DB.set("all_users", users);
+
+        APP_STATE.currentUser = {
+          id: newUser.id,
+          name,
+          shopName,
+          mobile,
+          address,
+        };
+        saveUser();
+
+        // Default products add karo
+        const defaultProducts = [
+          {
+            id: generateId(),
+            name: "Gehu",
+            nameHindi: "गेहूँ",
+            category: "anaj",
+            unit: "quintal",
+            buyingRate: 1800,
+            sellingRate: 2000,
+            lowStockAlert: 10,
+          },
+          {
+            id: generateId(),
+            name: "Chawal",
+            nameHindi: "चावल",
+            category: "anaj",
+            unit: "quintal",
+            buyingRate: 2000,
+            sellingRate: 2200,
+            lowStockAlert: 10,
+          },
+          {
+            id: generateId(),
+            name: "Dal Chana",
+            nameHindi: "दाल चना",
+            category: "dal",
+            unit: "quintal",
+            buyingRate: 4500,
+            sellingRate: 5000,
+            lowStockAlert: 5,
+          },
+          {
+            id: generateId(),
+            name: "Sarso",
+            nameHindi: "सरसों",
+            category: "anaj",
+            unit: "quintal",
+            buyingRate: 5000,
+            sellingRate: 5500,
+            lowStockAlert: 5,
+          },
+        ];
+
+        APP_STATE.products = defaultProducts;
+        saveProducts();
+
+        defaultProducts.forEach((p) => {
+          APP_STATE.stocks.push({
+            id: generateId(),
+            productId: p.id,
+            totalIn: 0,
+            totalOut: 0,
+            currentStock: 0,
+          });
+        });
+        saveStocks();
+
+        loadState();
+        renderMainApp();
+        showNotif(`🎉 Registration successful! Swagat hai ${name} ji!`);
+      }
+
+      function handleLogout() {
+        if (!confirmAction("Logout karna chahte ho?")) return;
+        APP_STATE.currentUser = null;
+        DB.remove("user");
+        renderAuthPage("login");
+        showNotif("Logout ho gaye! Phir aana 🙏", "warning");
+      }
+
+      // ============================================================
+      //                    MAIN APP LAYOUT
+      // ============================================================
+      function renderMainApp() {
+        const user = APP_STATE.currentUser;
+        const navItems = [
+          { icon: "📊", label: "Dashboard", page: "dashboard" },
+          { icon: "👥", label: "Customers", page: "customers" },
+          { icon: "💰", label: "Sale Entry", page: "sale" },
+          { icon: "💵", label: "Payment Receive", page: "payment" },
+          { icon: "📦", label: "Stock Manager", page: "stock" },
+          { icon: "🌾", label: "Products", page: "products" },
+          { icon: "📈", label: "Reports", page: "reports" },
+          { icon: "🧾", label: "Transactions", page: "transactions" },
+          { icon: "🎤", label: "Voice Entry", page: "voice" },
+          { icon: "⚙️", label: "Settings", page: "settings" },
+        ];
+
+        document.getElementById("app").innerHTML = `
+    <div class="app-layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="mainSidebar">
+            <div class="sidebar-logo">
+                <span class="emoji">🏪</span>
+                <h2>Smart Baniya</h2>
+                <p>${user.shopName}</p>
+            </div>
+
+            <nav style="padding: 12px 0; flex:1;">
+                ${navItems
+                  .map(
+                    (item) => `
+                    <button class="nav-item ${APP_STATE.currentPage === item.page ? "active" : ""}"
+                        onclick="navigateTo('${item.page}')" id="nav-${item.page}">
+                        <span class="nav-icon">${item.icon}</span>
+                        ${item.label}
+                    </button>
+                `,
+                  )
+                  .join("")}
+            </nav>
+
+            <div class="sidebar-user">
+                <div class="user-info">
+                    <div class="user-avatar">${user.name.charAt(0).toUpperCase()}</div>
+                    <div>
+                        <div class="user-name">${user.name}</div>
+                        <div class="user-mobile">${user.mobile}</div>
+                    </div>
+                </div>
+                <button class="logout-btn" onclick="handleLogout()">🚪 Logout</button>
+            </div>
+        </aside>
+
+        <!-- MAIN -->
+        <div class="main-content" id="mainContent">
+            <!-- HEADER -->
+            <header class="header">
+                <div class="flex gap-10">
+                    <button class="menu-toggle" id="menuToggle" onclick="toggleSidebar()">☰</button>
+                    <h2 id="pageTitle">📊 Dashboard</h2>
+                </div>
+                <div class="header-right">
+                    <button class="btn btn-primary btn-sm" onclick="navigateTo('sale')">
+                        ➕ Naya Bill
+                    </button>
+                    <div class="header-time">
+                        <span class="time" id="headerTime">--:--</span>
+                        <span class="date" id="headerDate">--</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- PAGE CONTENT -->
+            <div class="page-content" id="pageContent">
+                <!-- Pages render hoti hain yahan -->
+            </div>
+        </div>
+    </div>`;
+
+        // Time update karo
+        updateHeaderTime();
+        setInterval(updateHeaderTime, 1000);
+
+        // Current page render karo
+        navigateTo(APP_STATE.currentPage);
+      }
+
+      function updateHeaderTime() {
+        const now = new Date();
+        const timeEl = document.getElementById("headerTime");
+        const dateEl = document.getElementById("headerDate");
+        if (timeEl)
+          timeEl.textContent = now.toLocaleTimeString("en-IN", {
+            hour: "2-digit",
+            minute: "2-digit",
+          });
+        if (dateEl)
+          dateEl.textContent = now.toLocaleDateString("hi-IN", {
+            weekday: "short",
+            day: "numeric",
+            month: "short",
+          });
+      }
+
+      function toggleSidebar() {
+        const sidebar = document.getElementById("mainSidebar");
+        const overlay = document.getElementById("mobileOverlay");
+        sidebar.classList.toggle("mobile-open");
+        overlay.classList.toggle("show");
+      }
+
+      function closeSidebar() {
+        document.getElementById("mainSidebar")?.classList.remove("mobile-open");
+        document.getElementById("mobileOverlay")?.classList.remove("show");
+      }
+
+      const pageTitles = {
+        dashboard: "📊 Dashboard",
+        customers: "👥 Customers",
+        sale: "💰 Sale Entry",
+        payment: "💵 Payment Receive",
+        stock: "📦 Stock Manager",
+        products: "🌾 Products",
+        reports: "📈 Reports",
+        transactions: "🧾 Transactions",
+        voice: "🎤 Voice Entry",
+        settings: "⚙️ Settings",
+      };
+
+      function navigateTo(page) {
+        APP_STATE.currentPage = page;
+        closeSidebar();
+
+        // Nav active update
+        document
+          .querySelectorAll(".nav-item")
+          .forEach((el) => el.classList.remove("active"));
+        const navEl = document.getElementById("nav-" + page);
+        if (navEl) navEl.classList.add("active");
+
+        // Title update
+        const titleEl = document.getElementById("pageTitle");
+        if (titleEl) titleEl.textContent = pageTitles[page] || page;
+
+        // Page render karo
+        const content = document.getElementById("pageContent");
+        if (!content) return;
+
+        switch (page) {
+          case "dashboard":
+            renderDashboard(content);
+            break;
+          case "customers":
+            renderCustomers(content);
+            break;
+          case "sale":
+            renderSale(content);
+            break;
+          case "payment":
+            renderPayment(content);
+            break;
+          case "stock":
+            renderStock(content);
+            break;
+          case "products":
+            renderProducts(content);
+            break;
+          case "reports":
+            renderReports(content);
+            break;
+          case "transactions":
+            renderTransactions(content);
+            break;
+          case "voice":
+            renderVoice(content);
+            break;
+          case "settings":
+            renderSettings(content);
+            break;
+          default:
+            renderDashboard(content);
+        }
+      }
+
+      // ============================================================
+      //                    DASHBOARD PAGE
+      // ============================================================
+      function renderDashboard(container) {
+        const today = new Date().toDateString();
+        const thisMonth = new Date().getMonth();
+        const thisYear = new Date().getFullYear();
+
+        const saleTxns = APP_STATE.transactions.filter(
+          (t) => t.type === "sale",
+        );
+
+        const todaySale = saleTxns
+          .filter((t) => new Date(t.date).toDateString() === today)
+          .reduce((s, t) => s + t.totalAmount, 0);
+
+        const monthSale = saleTxns
+          .filter((t) => {
+            const d = new Date(t.date);
+            return d.getMonth() === thisMonth && d.getFullYear() === thisYear;
+          })
+          .reduce((s, t) => s + t.totalAmount, 0);
+
+        const totalUdhaar = APP_STATE.customers
+          .filter((c) => c.balance > 0)
+          .reduce((s, c) => s + c.balance, 0);
+
+        const lowStock = APP_STATE.stocks.filter((s) => {
+          const p = APP_STATE.products.find((pr) => pr.id === s.productId);
+          return s.currentStock <= (p?.lowStockAlert || 10);
+        });
+
+        const todayTxns = APP_STATE.transactions.filter(
+          (t) => new Date(t.date).toDateString() === today,
+        );
+
+        const todayCash = todayTxns.reduce(
+          (s, t) => s + (t.paidAmount || 0),
+          0,
+        );
+        const todayUdhaar = todayTxns.reduce(
+          (s, t) => s + (t.udhaarAmount || 0),
+          0,
+        );
+
+        // Recent transactions
+        const recentTxns = [...APP_STATE.transactions]
+          .sort((a, b) => new Date(b.date) - new Date(a.date))
+          .slice(0, 5);
+
+        // Top customers by purchase
+        const custPurchase = {};
+        APP_STATE.transactions
+          .filter((t) => t.type === "sale")
+          .forEach((t) => {
+            custPurchase[t.customerId] =
+              (custPurchase[t.customerId] || 0) + t.totalAmount;
+          });
+
+        const topCustomers = Object.entries(custPurchase)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 3)
+          .map(([id, amt]) => ({
+            customer: APP_STATE.customers.find((c) => c.id === id),
+            total: amt,
+          }))
+          .filter((x) => x.customer);
+
+        container.innerHTML = `
+    <!-- Welcome Banner -->
+    <div class="welcome-banner">
+        <div>
+            <h2>Namaskar, ${APP_STATE.currentUser.name} ji! 🙏</h2>
+            <p>${APP_STATE.currentUser.shopName} • ${new Date().toLocaleDateString("hi-IN", { month: "long", year: "numeric" })}</p>
+        </div>
+        <div class="banner-icon">🏪</div>
+    </div>
+
+    ${
+      lowStock.length > 0
+        ? `
+    <div class="alert alert-warning" onclick="navigateTo('stock')" style="cursor:pointer;">
+        ⚠️ <strong>${lowStock.length} item(s)</strong> ka stock bahut kam ho gaya hai!
+        ${lowStock.map((s) => APP_STATE.products.find((p) => p.id === s.productId)?.name).join(", ")}
+        — Stock dekhne click karo →
+    </div>`
+        : ""
+    }
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card green" style="cursor:pointer" onclick="navigateTo('transactions')">
+            <span class="stat-icon">💰</span>
+            <div class="stat-info">
+                <h3>${formatMoney(todaySale)}</h3>
+                <p>Aaj Ki Sale</p>
+            </div>
+        </div>
+        <div class="stat-card blue" style="cursor:pointer" onclick="navigateTo('reports')">
+            <span class="stat-icon">📅</span>
+            <div class="stat-info">
+                <h3>${formatMoney(monthSale)}</h3>
+                <p>Is Mahine Sale</p>
+            </div>
+        </div>
+        <div class="stat-card red" style="cursor:pointer" onclick="navigateTo('customers')">
+            <span class="stat-icon">⚠️</span>
+            <div class="stat-info">
+                <h3>${formatMoney(totalUdhaar)}</h3>
+                <p>Total Udhaar Lena Hai</p>
+            </div>
+        </div>
+        <div class="stat-card purple" style="cursor:pointer" onclick="navigateTo('customers')">
+            <span class="stat-icon">👥</span>
+            <div class="stat-info">
+                <h3>${APP_STATE.customers.filter((c) => c.isActive !== false).length}</h3>
+                <p>Total Customers</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Middle Row -->
+    <div class="grid-3">
+        <!-- Aaj Ka Hisab -->
+        <div class="card">
+            <div class="card-title">📊 Aaj Ka Hisab</div>
+            <div class="info-row">
+                <span class="info-label">📅 Date</span>
+                <span class="info-value">${new Date().toLocaleDateString("en-IN")}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">🛒 Bills</span>
+                <span class="info-value">${todayTxns.filter((t) => t.type === "sale").length}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">💰 Total Sale</span>
+                <span class="info-value amt-positive">${formatMoney(todaySale)}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">💵 Cash Mila</span>
+                <span class="info-value amt-positive">${formatMoney(todayCash)}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">⚠️ Udhaar Diya</span>
+                <span class="info-value amt-negative">${formatMoney(todayUdhaar)}</span>
+            </div>
+            <button class="btn btn-primary btn-block mt-10" onclick="navigateTo('sale')">
+                ➕ Naya Bill Banao
+            </button>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card">
+            <div class="card-title">⚡ Quick Actions</div>
+            <button class="quick-action" onclick="navigateTo('sale')"
+                style="background:#e8f5e9;border-color:#28a74530;color:#28a745;">
+                💰 Sale Entry Karo
+            </button>
+            <button class="quick-action" onclick="navigateTo('payment')"
+                style="background:#e3f2fd;border-color:#1a73e830;color:#1a73e8;">
+                💵 Payment Receive Karo
+            </button>
+            <button class="quick-action" onclick="navigateTo('customers')"
+                style="background:#f3e5f5;border-color:#6f42c130;color:#6f42c1;">
+                👥 Customer Add Karo
+            </button>
+            <button class="quick-action" onclick="navigateTo('stock')"
+                style="background:#fff3e0;border-color:#ff6b3530;color:#ff6b35;">
+                📦 Stock Add Karo
+            </button>
+            <button class="quick-action" onclick="navigateTo('reports')"
+                style="background:#e8eaf6;border-color:#3f51b530;color:#3f51b5;">
+                📈 Reports Dekho
+            </button>
+        </div>
+
+        <!-- Top Customers -->
+        <div class="card">
+            <div class="card-title">🏆 Top Customers</div>
+            ${
+              topCustomers.length === 0
+                ? `
+                <div class="empty-state">
+                    <span class="empty-icon">👥</span>
+                    <p>Abhi koi customer nahi</p>
+                </div>`
+                : topCustomers
+                    .map(
+                      (tc, i) => `
+                <div class="info-row">
+                    <div class="flex gap-10">
+                        <span style="font-size:1.3rem;">${["🥇", "🥈", "🥉"][i]}</span>
+                        <div>
+                            <div style="font-weight:600;font-size:13px;">${tc.customer.name}</div>
+                            <div style="color:#888;font-size:11px;">${tc.customer.village || ""}</div>
+                        </div>
+                    </div>
+                    <span class="amt-positive" style="font-size:13px;">${formatMoney(tc.total)}</span>
+                </div>
+            `,
+                    )
+                    .join("")
+            }
+        </div>
+    </div>
+
+    <!-- Recent Transactions -->
+    <div class="card">
+        <div class="flex-between mb-15">
+            <div class="card-title" style="margin-bottom:0;">🧾 Recent Transactions</div>
+            <button class="btn btn-outline btn-sm" onclick="navigateTo('transactions')">Sab Dekho →</button>
+        </div>
+        ${
+          recentTxns.length === 0
+            ? `
+            <div class="empty-state">
+                <span class="empty-icon">📭</span>
+                <p>Koi transaction nahi hai</p>
+            </div>`
+            : `
+        <div class="table-wrap">
+        <table>
+            <thead><tr>
+                <th>Bill No</th><th>Customer</th><th>Type</th>
+                <th>Amount</th><th>Paid</th><th>Udhaar</th><th>Date</th>
+            </tr></thead>
+            <tbody>
+                ${recentTxns
+                  .map((t) => {
+                    const cust = APP_STATE.customers.find(
+                      (c) => c.id === t.customerId,
+                    );
+                    return `<tr>
+                        <td><strong>${t.billNumber}</strong></td>
+                        <td>${cust?.name || "N/A"}</td>
+                        <td><span class="badge ${t.type === "sale" ? "badge-success" : t.type === "payment_in" ? "badge-info" : "badge-warning"}">
+                            ${t.type === "sale" ? "🛒 Sale" : t.type === "payment_in" ? "💵 Payment" : "📤 Out"}
+                        </span></td>
+                        <td class="amt-positive">${formatMoney(t.totalAmount)}</td>
+                        <td>${formatMoney(t.paidAmount)}</td>
+                        <td class="${t.udhaarAmount > 0 ? "amt-negative" : ""}">${formatMoney(t.udhaarAmount)}</td>
+                        <td>${formatDate(t.date)}</td>
+                    </tr>`;
+                  })
+                  .join("")}
+            </tbody>
+        </table>
+        </div>`
+        }
+    </div>`;
+      }
+
+      // ============================================================
+      //                    CUSTOMERS PAGE
+      // ============================================================
+      function renderCustomers(container) {
+        const customers = APP_STATE.customers.filter(
+          (c) => c.isActive !== false,
+        );
+        const totalUdhaar = customers
+          .filter((c) => c.balance > 0)
+          .reduce((s, c) => s + c.balance, 0);
+        const totalDena = customers
+          .filter((c) => c.balance < 0)
+          .reduce((s, c) => s + Math.abs(c.balance), 0);
+
+        container.innerHTML = `
+    <!-- Stats -->
+    <div class="grid-3" style="margin-bottom:18px;">
+        <div class="stat-card green">
+            <span class="stat-icon">👥</span>
+            <div class="stat-info"><h3>${customers.length}</h3><p>Total Customers</p></div>
+        </div>
+        <div class="stat-card red">
+            <span class="stat-icon">💸</span>
+            <div class="stat-info"><h3>${formatMoney(totalUdhaar)}</h3><p>Total Lena Hai</p></div>
+        </div>
+        <div class="stat-card blue">
+            <span class="stat-icon">✅</span>
+            <div class="stat-info"><h3>${formatMoney(totalDena)}</h3><p>Humhe Dena Hai</p></div>
+        </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="card" style="padding:14px 18px; margin-bottom:15px;">
+        <div class="filter-row">
+            <div class="search-box" style="flex:1; min-width:200px; position:relative;">
+                <span class="search-icon">🔍</span>
+                <input type="text" class="form-control" id="custSearch"
+                    placeholder="Naam, mobile ya village se khojo..."
+                    oninput="filterCustomers()" style="padding-left:36px;">
+            </div>
+            <select class="form-control" id="custFilter" onchange="filterCustomers()" style="width:160px;">
+                <option value="all">Sab Customers</option>
+                <option value="lena">Lena Hai</option>
+                <option value="dena">Dena Hai</option>
+                <option value="clear">Clear</option>
+            </select>
+            <button class="btn btn-primary" onclick="showCustomerForm()">
+                ➕ Naya Customer
+            </button>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card" style="padding:0;" id="customerTableCard">
+        <div id="customerList"></div>
+    </div>`;
+
+        filterCustomers();
+      }
+
+      function filterCustomers() {
+        const search = (
+          document.getElementById("custSearch")?.value || ""
+        ).toLowerCase();
+        const filter = document.getElementById("custFilter")?.value || "all";
+
+        let customers = APP_STATE.customers.filter((c) => c.isActive !== false);
+
+        if (search) {
+          customers = customers.filter(
+            (c) =>
+              c.name.toLowerCase().includes(search) ||
+              (c.mobile || "").includes(search) ||
+              (c.village || "").toLowerCase().includes(search) ||
+              (c.fatherName || "").toLowerCase().includes(search),
+          );
+        }
+
+        if (filter === "lena")
+          customers = customers.filter((c) => c.balance > 0);
+        else if (filter === "dena")
+          customers = customers.filter((c) => c.balance < 0);
+        else if (filter === "clear")
+          customers = customers.filter((c) => c.balance === 0);
+
+        const listEl = document.getElementById("customerList");
+        if (!listEl) return;
+
+        if (customers.length === 0) {
+          listEl.innerHTML = `
+            <div class="empty-state">
+                <span class="empty-icon">👥</span>
+                <p>Koi customer nahi mila</p>
+                <button class="btn btn-primary" onclick="showCustomerForm()">➕ Add Karo</button>
+            </div>`;
+          return;
+        }
+
+        listEl.innerHTML = `
+    <div class="table-wrap">
+    <table>
+        <thead><tr>
+            <th>Customer</th>
+            <th>Village / Mobile</th>
+            <th>Pita Ka Naam</th>
+            <th>Balance</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr></thead>
+        <tbody>
+            ${customers
+              .map(
+                (c) => `
+            <tr>
+                <td>
+                    <div class="flex gap-10">
+                        <div class="customer-avatar">${c.name.charAt(0).toUpperCase()}</div>
+                        <div>
+                            <div style="font-weight:600;">${c.name}</div>
+                            <div style="color:#888;font-size:11px;">${c.customerType || "retail"}</div>
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <div>📍 ${c.village || "N/A"}</div>
+                    <div style="color:#888;font-size:11px;">📱 ${c.mobile || "N/A"}</div>
+                </td>
+                <td>${c.fatherName || "N/A"}</td>
+                <td>
+                    <span class="${c.balance > 0 ? "amt-negative" : c.balance < 0 ? "amt-positive" : "amt-neutral"}">
+                        ${formatMoney(Math.abs(c.balance))}
+                    </span>
+                </td>
+                <td>
+                    <span class="badge ${c.balance > 0 ? "badge-danger" : c.balance < 0 ? "badge-success" : "badge-info"}">
+                        ${c.balance > 0 ? "⚠️ Lena Hai" : c.balance < 0 ? "✅ Dena Hai" : "✔️ Clear"}
+                    </span>
+                </td>
+                <td>
+                    <div class="flex gap-5">
+                        <button class="btn btn-info btn-sm" onclick="showCustomerDetail('${c.id}')">👁️</button>
+                        <button class="btn btn-warning btn-sm" onclick="showCustomerForm('${c.id}')">✏️</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteCustomer('${c.id}')">🗑️</button>
+                    </div>
+                </td>
+            </tr>
+            `,
+              )
+              .join("")}
+        </tbody>
+    </table>
+    </div>`;
+      }
+
+      function showCustomerForm(customerId) {
+        const c = customerId
+          ? APP_STATE.customers.find((x) => x.id === customerId)
+          : null;
+
+        const html = `
+    <div class="modal-overlay" id="custModal">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h3>${c ? "✏️ Customer Update Karo" : "➕ Naya Customer Add Karo"}</h3>
+                <button class="modal-close" onclick="closeModal('custModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <div id="custFormAlert"></div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>👤 Customer Ka Naam *</label>
+                        <input class="form-control" id="cfName" placeholder="Poora naam" value="${c?.name || ""}">
+                    </div>
+                    <div class="form-group">
+                        <label>👨 Pita Ka Naam</label>
+                        <input class="form-control" id="cfFather" placeholder="Pita ka naam" value="${c?.fatherName || ""}">
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>📱 Mobile Number</label>
+                        <input type="tel" class="form-control" id="cfMobile" placeholder="10 digit" value="${c?.mobile || ""}" maxlength="10">
+                    </div>
+                    <div class="form-group">
+                        <label>🏘️ Village</label>
+                        <input class="form-control" id="cfVillage" placeholder="Gaon ka naam" value="${c?.village || ""}">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>📍 Address</label>
+                    <input class="form-control" id="cfAddress" placeholder="Ghar ka address" value="${c?.address || ""}">
+                </div>
+                <div class="form-group">
+                    <label>👥 Customer Type</label>
+                    <select class="form-control" id="cfType">
+                        <option value="retail" ${c?.customerType === "retail" ? "selected" : ""}>Retail (Aam Customer)</option>
+                        <option value="wholesale" ${c?.customerType === "wholesale" ? "selected" : ""}>Wholesale (Thok)</option>
+                        <option value="regular" ${c?.customerType === "regular" ? "selected" : ""}>Regular</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>📝 Notes</label>
+                    <textarea class="form-control" id="cfNotes" rows="2" placeholder="Koi khaas baat...">${c?.notes || ""}</textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('custModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveCustomer('${customerId || ""}')">✅ Save Karo</button>
+            </div>
+        </div>
+    </div>`;
+
+        document.body.insertAdjacentHTML("beforeend", html);
+      }
+
+      function saveCustomer(customerId) {
+        const name = document.getElementById("cfName").value.trim();
+        if (!name) {
+          document.getElementById("custFormAlert").innerHTML =
+            `<div class="alert alert-danger">❌ Naam required hai!</div>`;
+          return;
+        }
+
+        const data = {
+          name,
+          fatherName: document.getElementById("cfFather").value.trim(),
+          mobile: document.getElementById("cfMobile").value.trim(),
+          village: document.getElementById("cfVillage").value.trim(),
+          address: document.getElementById("cfAddress").value.trim(),
+          customerType: document.getElementById("cfType").value,
+          notes: document.getElementById("cfNotes").value.trim(),
+        };
+
+        if (customerId) {
+          const idx = APP_STATE.customers.findIndex((c) => c.id === customerId);
+          if (idx !== -1)
+            APP_STATE.customers[idx] = { ...APP_STATE.customers[idx], ...data };
+          showNotif("✅ Customer update ho gaya!");
+        } else {
+          APP_STATE.customers.push({
+            id: generateId(),
+            ...data,
+            balance: 0,
+            totalUdhaar: 0,
+            totalPaid: 0,
+            isActive: true,
+            createdAt: new Date().toISOString(),
+          });
+          showNotif(`✅ ${name} ka record add ho gaya!`);
+        }
+
+        saveCustomers();
+        closeModal("custModal");
+        navigateTo("customers");
+      }
+
+      function showCustomerDetail(customerId) {
+        const c = APP_STATE.customers.find((x) => x.id === customerId);
+        if (!c) return;
+
+        const txns = APP_STATE.transactions
+          .filter((t) => t.customerId === customerId)
+          .sort((a, b) => new Date(b.date) - new Date(a.date))
+          .slice(0, 15);
+
+        const html = `
+    <div class="modal-overlay" id="custDetailModal">
+        <div class="modal modal-lg">
+            <div class="modal-header">
+                <h3>👤 ${c.name} - Detail</h3>
+                <button class="modal-close" onclick="closeModal('custDetailModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <!-- Info -->
+                <div style="background:#f8f9fa;border-radius:10px;padding:14px;margin-bottom:16px;">
+                    <div class="grid-2">
+                        <div>
+                            <p style="margin:4px 0;font-size:13px;">👨 Pita: <strong>${c.fatherName || "N/A"}</strong></p>
+                            <p style="margin:4px 0;font-size:13px;">📱 Mobile: <strong>${c.mobile || "N/A"}</strong></p>
+                        </div>
+                        <div>
+                            <p style="margin:4px 0;font-size:13px;">🏘️ Village: <strong>${c.village || "N/A"}</strong></p>
+                            <p style="margin:4px 0;font-size:13px;">📍 Address: <strong>${c.address || "N/A"}</strong></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Balance Cards -->
+                <div class="grid-3" style="margin-bottom:16px;">
+                    <div style="background:${c.balance > 0 ? "#fff3cd" : "#d4edda"};padding:14px;border-radius:10px;text-align:center;">
+                        <p style="margin:0 0 4px;font-size:11px;color:#666;">${c.balance > 0 ? "⚠️ Lena Hai" : "✅ Clear / Dena Hai"}</p>
+                        <h3 style="margin:0;color:${c.balance > 0 ? "#856404" : "#155724"};">${formatMoney(Math.abs(c.balance))}</h3>
+                    </div>
+                    <div style="background:#e3f2fd;padding:14px;border-radius:10px;text-align:center;">
+                        <p style="margin:0 0 4px;font-size:11px;color:#666;">Total Udhaar Diya</p>
+                        <h3 style="margin:0;color:#1a73e8;">${formatMoney(c.totalUdhaar)}</h3>
+                    </div>
+                    <div style="background:#d4edda;padding:14px;border-radius:10px;text-align:center;">
+                        <p style="margin:0 0 4px;font-size:11px;color:#666;">Total Payment</p>
+                        <h3 style="margin:0;color:#28a745;">${formatMoney(c.totalPaid)}</h3>
+                    </div>
+                </div>
+
+                ${
+                  c.balance > 0
+                    ? `
+                <div style="background:#fff3cd;padding:14px;border-radius:10px;margin-bottom:16px;">
+                    <p style="margin:0 0 10px;font-weight:600;color:#856404;">💵 Payment Receive Karo</p>
+                    <div class="grid-2">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <input type="number" class="form-control" id="detailPayAmt"
+                                placeholder="Amount" max="${c.balance}">
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <select class="form-control" id="detailPayMode">
+                                <option value="cash">Cash</option>
+                                <option value="upi">UPI</option>
+                                <option value="cheque">Cheque</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-success mt-10" onclick="receivePaymentFromDetail('${c.id}')">
+                        ✅ Confirm Payment
+                    </button>
+                </div>`
+                    : ""
+                }
+
+                <!-- Transactions -->
+                <div class="card-title">📋 Recent Transactions</div>
+                ${
+                  txns.length === 0
+                    ? `<div class="empty-state"><span class="empty-icon">📭</span><p>Koi transaction nahi</p></div>`
+                    : `
+                <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Bill No</th><th>Type</th><th>Amount</th><th>Paid</th><th>Udhaar</th><th>Date</th></tr></thead>
+                    <tbody>
+                        ${txns
+                          .map(
+                            (t) => `
+                        <tr>
+                            <td><strong>${t.billNumber}</strong></td>
+                            <td><span class="badge ${t.type === "sale" ? "badge-success" : "badge-info"}">
+                                ${t.type === "sale" ? "🛒 Sale" : "💵 Payment"}
+                            </span></td>
+                            <td class="amt-positive">${formatMoney(t.totalAmount)}</td>
+                            <td>${formatMoney(t.paidAmount)}</td>
+                            <td class="${t.udhaarAmount > 0 ? "amt-negative" : ""}">${formatMoney(t.udhaarAmount)}</td>
+                            <td>${formatDate(t.date)}</td>
+                        </tr>`,
+                          )
+                          .join("")}
+                    </tbody>
+                </table>
+                </div>`
+                }
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('custDetailModal')">Close</button>
+                <button class="btn btn-warning" onclick="closeModal('custDetailModal');showCustomerForm('${c.id}')">✏️ Edit</button>
+            </div>
+        </div>
+    </div>`;
+
+        document.body.insertAdjacentHTML("beforeend", html);
+      }
+
+      function receivePaymentFromDetail(customerId) {
+        const amount =
+          parseFloat(document.getElementById("detailPayAmt").value) || 0;
+        const mode = document.getElementById("detailPayMode").value;
+
+        if (amount <= 0) {
+          showNotif("Valid amount daliye!", "error");
+          return;
+        }
+
+        processPayment(customerId, amount, mode);
+        closeModal("custDetailModal");
+        navigateTo("customers");
+      }
+
+      function deleteCustomer(customerId) {
+        const c = APP_STATE.customers.find((x) => x.id === customerId);
+        if (!c) return;
+        if (!confirmAction(`${c.name} ko remove karna chahte ho?`)) return;
+
+        const idx = APP_STATE.customers.findIndex((x) => x.id === customerId);
+        APP_STATE.customers[idx].isActive = false;
+        saveCustomers();
+        showNotif("✅ Customer remove ho gaya!");
+        navigateTo("customers");
+      }
+
+      // ============================================================
+      //                    SALE ENTRY PAGE
+      // ============================================================
+      let saleItems = [];
+
+      function renderSale(container) {
+        saleItems = [
+          {
+            id: generateId(),
+            productId: "",
+            productName: "",
+            quantity: "",
+            rate: "",
+            unit: "quintal",
+            amount: 0,
+          },
+        ];
+
+        const customers = APP_STATE.customers.filter(
+          (c) => c.isActive !== false,
+        );
+        const products = APP_STATE.products.filter((p) => p.isActive !== false);
+
+        container.innerHTML = `
+    <div class="card">
+        <div class="flex-between mb-15">
+            <div class="card-title" style="margin-bottom:0;">💰 Naya Sale Entry</div>
+            <button class="btn btn-outline btn-sm" onclick="navigateTo('voice')">🎤 Voice Entry</button>
+        </div>
+
+        <div id="saleAlert"></div>
+
+        <div class="grid-2">
+            <div class="form-group">
+                <label>👥 Customer Select Karo *</label>
+                <select class="form-control" id="saleCustomer">
+                    <option value="">-- Customer Chuniye --</option>
+                    ${customers
+                      .map(
+                        (c) => `
+                        <option value="${c.id}">${c.name} ${c.village ? `(${c.village})` : ""} ${c.balance > 0 ? `— Udhaar: ${formatMoney(c.balance)}` : ""}</option>
+                    `,
+                      )
+                      .join("")}
+                </select>
+                <div style="margin-top:6px;">
+                    <button class="btn btn-outline btn-sm" onclick="showCustomerForm(); ">
+                        ➕ Naya Customer Add Karo
+                    </button>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>📅 Date</label>
+                <input type="date" class="form-control" id="saleDate" value="${new Date().toISOString().split("T")[0]}">
+            </div>
+        </div>
+
+        <!-- Items Section -->
+        <div class="sale-items-container">
+            <div class="flex-between mb-10">
+                <strong style="font-size:14px;">🛒 Items</strong>
+                <button class="btn btn-primary btn-sm" onclick="addSaleItem()">➕ Item Add Karo</button>
+            </div>
+            <div id="saleItemsList"></div>
+        </div>
+
+        <!-- Total Box -->
+        <div class="total-box" id="saleTotalBox">
+            <div class="total-row">
+                <span>Subtotal:</span>
+                <span id="saleSubtotal">₹0</span>
+            </div>
+            <div class="total-row">
+                <span>Discount:</span>
+                <input type="number" id="saleDiscount" placeholder="0"
+                    style="width:100px;padding:4px 8px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.1);color:white;font-size:13px;"
+                    oninput="updateSaleTotal()" min="0">
+            </div>
+            <div class="total-row big">
+                <span>TOTAL:</span>
+                <span class="total-big-amount" id="saleTotal">₹0</span>
+            </div>
+        </div>
+
+        <!-- Payment -->
+        <div class="grid-2">
+            <div class="form-group">
+                <label>💵 Payment Mode</label>
+                <select class="form-control" id="salePayMode" onchange="updateSalePayment()">
+                    <option value="cash">💵 Cash</option>
+                    <option value="udhaar">📋 Udhaar (Baad Mein)</option>
+                    <option value="upi">📱 UPI</option>
+                    <option value="cheque">🏦 Cheque</option>
+                    <option value="mixed">🔀 Mixed (Cash + Udhaar)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>💰 Paid Amount</label>
+                <input type="number" class="form-control" id="salePaid" placeholder="0" oninput="updateSalePayment()">
+            </div>
+        </div>
+
+        <!-- Payment Preview -->
+        <div class="pay-split" id="payPreview" style="display:none;">
+            <div class="pay-box" style="background:#d4edda;">
+                <p style="color:#155724;">💵 Cash Mila</p>
+                <h4 style="color:#155724;" id="previewCash">₹0</h4>
+            </div>
+            <div class="pay-box" id="previewUdhaarBox">
+                <p>⚠️ Udhaar</p>
+                <h4 id="previewUdhaar">₹0</h4>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>📝 Notes (Optional)</label>
+            <input class="form-control" id="saleNotes" placeholder="Koi khaas baat...">
+        </div>
+
+        <button class="btn btn-success btn-lg btn-block" onclick="submitSale()">
+            ✅ Sale Entry Karo
+        </button>
+    </div>`;
+
+        renderSaleItems();
+      }
+
+      function renderSaleItems() {
+        const products = APP_STATE.products.filter((p) => p.isActive !== false);
+        const el = document.getElementById("saleItemsList");
+        if (!el) return;
+
+        el.innerHTML = saleItems
+          .map(
+            (item, i) => `
+    <div class="sale-item-row" id="saleItem-${item.id}">
+        <div class="grid-2" style="margin-bottom:8px;">
+            <div class="form-group" style="margin-bottom:0;">
+                <label style="font-size:11px;">Product Select Karo</label>
+                <select class="form-control" onchange="selectSaleProduct('${item.id}', this.value)">
+                    <option value="">-- Product Chuniye --</option>
+                    ${products.map((p) => `<option value="${p.id}" ${p.id === item.productId ? "selected" : ""}>${p.name} — ₹${p.sellingRate}/${p.unit}</option>`).join("")}
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label style="font-size:11px;">Ya Naam Likho</label>
+                <input class="form-control" placeholder="Product naam" value="${item.productName}"
+                    oninput="updateSaleItem('${item.id}', 'productName', this.value)">
+            </div>
+        </div>
+        <div class="flex gap-10" style="align-items:flex-end;">
+            <div class="form-group" style="margin-bottom:0;flex:1;">
+                <label style="font-size:11px;">Quantity</label>
+                <input type="number" class="form-control" placeholder="0" value="${item.quantity}"
+                    oninput="updateSaleItem('${item.id}', 'quantity', this.value)" min="0" step="0.01">
+            </div>
+            <div class="form-group" style="margin-bottom:0;width:90px;">
+                <label style="font-size:11px;">Unit</label>
+                <select class="form-control" onchange="updateSaleItem('${item.id}', 'unit', this.value)">
+                    <option value="quintal" ${item.unit === "quintal" ? "selected" : ""}>Quintal</option>
+                    <option value="kg" ${item.unit === "kg" ? "selected" : ""}>KG</option>
+                    <option value="litre" ${item.unit === "litre" ? "selected" : ""}>Litre</option>
+                    <option value="piece" ${item.unit === "piece" ? "selected" : ""}>Piece</option>
+                    <option value="bag" ${item.unit === "bag" ? "selected" : ""}>Bag</option>
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;flex:1;">
+                <label style="font-size:11px;">Rate (₹)</label>
+                <input type="number" class="form-control" placeholder="0" value="${item.rate}"
+                    oninput="updateSaleItem('${item.id}', 'rate', this.value)" min="0" step="0.01">
+            </div>
+            <div style="min-width:90px;padding:10px;background:#e8f5e9;border-radius:8px;text-align:center;font-weight:700;color:#28a745;font-size:13px;">
+                ${formatMoney(item.amount)}
+            </div>
+            ${
+              saleItems.length > 1
+                ? `
+            <button class="btn btn-danger btn-sm" onclick="removeSaleItem('${item.id}')" style="padding:10px;">🗑️</button>`
+                : ""
+            }
+        </div>
+    </div>`,
+          )
+          .join("");
+
+        updateSaleTotal();
+      }
+
+      function addSaleItem() {
+        saleItems.push({
+          id: generateId(),
+          productId: "",
+          productName: "",
+          quantity: "",
+          rate: "",
+          unit: "quintal",
+          amount: 0,
+        });
+        renderSaleItems();
+      }
+
+      function removeSaleItem(id) {
+        if (saleItems.length <= 1) return;
+        saleItems = saleItems.filter((i) => i.id !== id);
+        renderSaleItems();
+      }
+
+      function selectSaleProduct(itemId, productId) {
+        if (!productId) return;
+        const product = APP_STATE.products.find((p) => p.id === productId);
+        if (!product) return;
+
+        const item = saleItems.find((i) => i.id === itemId);
+        if (item) {
+          item.productId = productId;
+          item.productName = product.name;
+          item.rate = product.sellingRate;
+          item.unit = product.unit;
+          item.amount = (parseFloat(item.quantity) || 0) * product.sellingRate;
+        }
+        renderSaleItems();
+      }
+
+      function updateSaleItem(itemId, field, value) {
+        const item = saleItems.find((i) => i.id === itemId);
+        if (!item) return;
+        item[field] = value;
+        item.amount =
+          (parseFloat(item.quantity) || 0) * (parseFloat(item.rate) || 0);
+        updateSaleTotal();
+      }
+
+      function updateSaleTotal() {
+        const subtotal = saleItems.reduce((s, i) => s + (i.amount || 0), 0);
+        const discount =
+          parseFloat(document.getElementById("saleDiscount")?.value) || 0;
+        const total = Math.max(0, subtotal - discount);
+
+        const subtotalEl = document.getElementById("saleSubtotal");
+        const totalEl = document.getElementById("saleTotal");
+        if (subtotalEl) subtotalEl.textContent = formatMoney(subtotal);
+        if (totalEl) totalEl.textContent = formatMoney(total);
+
+        updateSalePayment();
+      }
+
+      function updateSalePayment() {
+        const mode = document.getElementById("salePayMode")?.value;
+        const discount =
+          parseFloat(document.getElementById("saleDiscount")?.value) || 0;
+        const subtotal = saleItems.reduce((s, i) => s + (i.amount || 0), 0);
+        const total = Math.max(0, subtotal - discount);
+
+        const paidInput = document.getElementById("salePaid");
+        const preview = document.getElementById("payPreview");
+        const previewCash = document.getElementById("previewCash");
+        const previewUdhaar = document.getElementById("previewUdhaar");
+        const previewUdhaarBox = document.getElementById("previewUdhaarBox");
+
+        if (!paidInput) return;
+
+        let paid = 0;
+        if (mode === "udhaar") {
+          paidInput.value = 0;
+          paidInput.disabled = true;
+        } else if (mode === "cash" || mode === "upi" || mode === "cheque") {
+          paidInput.value = total;
+          paidInput.disabled = true;
+          paid = total;
+        } else {
+          paidInput.disabled = false;
+          paid = parseFloat(paidInput.value) || 0;
+        }
+
+        if (mode === "udhaar") paid = 0;
+        else if (mode !== "mixed") paid = total;
+
+        const udhaar = Math.max(0, total - paid);
+
+        if (preview) preview.style.display = "grid";
+        if (previewCash) previewCash.textContent = formatMoney(paid);
+        if (previewUdhaar) previewUdhaar.textContent = formatMoney(udhaar);
+        if (previewUdhaarBox) {
+          previewUdhaarBox.style.background =
+            udhaar > 0 ? "#fff3cd" : "#d4edda";
+          previewUdhaarBox.style.color = udhaar > 0 ? "#856404" : "#155724";
+        }
+      }
+
+      function submitSale() {
+        const customerId = document.getElementById("saleCustomer")?.value;
+        const alertEl = document.getElementById("saleAlert");
+
+        if (!customerId) {
+          alertEl.innerHTML = `<div class="alert alert-danger">❌ Customer select karo!</div>`;
+          return;
+        }
+
+        const validItems = saleItems.filter(
+          (i) => i.productName && i.quantity && i.rate,
+        );
+        if (validItems.length === 0) {
+          alertEl.innerHTML = `<div class="alert alert-danger">❌ Kam se kam ek item add karo!</div>`;
+          return;
+        }
+
+        const discount =
+          parseFloat(document.getElementById("saleDiscount")?.value) || 0;
+        const subtotal = validItems.reduce((s, i) => s + i.amount, 0);
+        const totalAmount = Math.max(0, subtotal - discount);
+
+        const mode = document.getElementById("salePayMode")?.value;
+        let paidAmount = 0;
+        if (mode === "cash" || mode === "upi" || mode === "cheque")
+          paidAmount = totalAmount;
+        else if (mode === "udhaar") paidAmount = 0;
+        else
+          paidAmount =
+            parseFloat(document.getElementById("salePaid")?.value) || 0;
+
+        const udhaarAmount = Math.max(0, totalAmount - paidAmount);
+        const date =
+          document.getElementById("saleDate")?.value ||
+          new Date().toISOString();
+
+        const txn = {
+          id: generateId(),
+          billNumber: generateBillNo(),
+          customerId,
+          type: "sale",
+          items: validItems.map((i) => ({ ...i })),
+          subtotal,
+          discount,
+          totalAmount,
+          paidAmount,
+          udhaarAmount,
+          paymentMode: mode,
+          notes: document.getElementById("saleNotes")?.value || "",
+          date: new Date(date).toISOString(),
+          createdAt: new Date().toISOString(),
+        };
+
+        APP_STATE.transactions.push(txn);
+        saveTransactions();
+
+        // Customer balance update karo
+        const custIdx = APP_STATE.customers.findIndex(
+          (c) => c.id === customerId,
+        );
+        if (custIdx !== -1) {
+          APP_STATE.customers[custIdx].balance += udhaarAmount;
+          APP_STATE.customers[custIdx].totalUdhaar += udhaarAmount;
+          APP_STATE.customers[custIdx].totalPaid += paidAmount;
+          saveCustomers();
+        }
+
+        // Stock update karo
+        validItems.forEach((item) => {
+          if (item.productId) {
+            const stockIdx = APP_STATE.stocks.findIndex(
+              (s) => s.productId === item.productId,
+            );
+            if (stockIdx !== -1) {
+              APP_STATE.stocks[stockIdx].totalOut +=
+                parseFloat(item.quantity) || 0;
+              APP_STATE.stocks[stockIdx].currentStock -=
+                parseFloat(item.quantity) || 0;
+              if (APP_STATE.stocks[stockIdx].currentStock < 0)
+                APP_STATE.stocks[stockIdx].currentStock = 0;
+              saveStocks();
+            }
+          }
+        });
+
+        showNotif(`✅ Sale entry ho gayi! Bill: ${txn.billNumber}`);
+
+        // Bill print option
+        showBillModal(txn.id);
+      }
+
+      // ============================================================
+      //                    PAYMENT RECEIVE PAGE
+      // ============================================================
+      function renderPayment(container) {
+        const customers = APP_STATE.customers.filter(
+          (c) => c.isActive !== false && c.balance > 0,
+        );
+
+        container.innerHTML = `
+    <div class="card">
+        <div class="card-title">💵 Payment Receive Karo</div>
+        <div id="paymentAlert"></div>
+
+        ${
+          customers.length === 0
+            ? `
+        <div class="alert alert-success">✅ Sab customers ka hisab clear hai! Koi udhaar nahi hai.</div>`
+            : ""
+        }
+
+        <!-- Pending Udhaar List -->
+        <div style="margin-bottom:20px;">
+            <div class="card-title" style="margin-bottom:10px;">⚠️ Pending Udhaar</div>
+            ${customers
+              .map(
+                (c) => `
+            <div style="background:#fff3cd;border-radius:8px;padding:12px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+                <div>
+                    <strong>${c.name}</strong>
+                    <span style="color:#888;font-size:12px;margin-left:8px;">${c.village || ""} ${c.mobile ? "• " + c.mobile : ""}</span>
+                    <br><span class="amt-negative" style="font-size:14px;">${formatMoney(c.balance)} lena hai</span>
+                </div>
+                <button class="btn btn-success btn-sm" onclick="quickPayment('${c.id}', ${c.balance})">
+                    💵 Payment Lo
+                </button>
+            </div>`,
+              )
+              .join("")}
+        </div>
+
+        <hr class="divider">
+        <div class="card-title">📝 Manual Payment Entry</div>
+
+        <div class="grid-2">
+            <div class="form-group">
+                <label>👥 Customer *</label>
+                <select class="form-control" id="payCustomer">
+                    <option value="">-- Customer Chuniye --</option>
+                    ${APP_STATE.customers
+                      .filter((c) => c.isActive !== false)
+                      .map(
+                        (c) => `
+                        <option value="${c.id}">${c.name} ${c.village ? `(${c.village})` : ""} — ${formatMoney(c.balance)} ${c.balance > 0 ? "lena" : "dena"}</option>
+                    `,
+                      )
+                      .join("")}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>💰 Amount *</label>
+                <input type="number" class="form-control" id="payAmount" placeholder="0" min="0">
+            </div>
+        </div>
+        <div class="grid-2">
+            <div class="form-group">
+                <label>💵 Payment Mode</label>
+                <select class="form-control" id="payMode">
+                    <option value="cash">💵 Cash</option>
+                    <option value="upi">📱 UPI</option>
+                    <option value="cheque">🏦 Cheque</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>📝 Notes</label>
+                <input class="form-control" id="payNotes" placeholder="Optional">
+            </div>
+        </div>
+        <button class="btn btn-success btn-lg btn-block" onclick="submitPayment()">
+            ✅ Payment Receive Karo
+        </button>
+    </div>`;
+      }
+
+      function quickPayment(customerId, amount) {
+        const customer = APP_STATE.customers.find((c) => c.id === customerId);
+        if (!customer) return;
+
+        const entered = prompt(
+          `${customer.name} se kitna payment mila? (Max: ${formatMoney(amount)})`,
+        );
+        if (!entered) return;
+
+        const payAmount = parseFloat(entered);
+        if (isNaN(payAmount) || payAmount <= 0) {
+          showNotif("Valid amount daliye!", "error");
+          return;
+        }
+        if (payAmount > amount + 1) {
+          showNotif(`Maximum ${formatMoney(amount)} ho sakta hai!`, "error");
+          return;
+        }
+
+        processPayment(customerId, payAmount, "cash");
+        navigateTo("payment");
+        showNotif(
+          `✅ ${formatMoney(payAmount)} payment receive hua ${customer.name} se!`,
+        );
+      }
+
+      function submitPayment() {
+        const customerId = document.getElementById("payCustomer")?.value;
+        const amount =
+          parseFloat(document.getElementById("payAmount")?.value) || 0;
+        const mode = document.getElementById("payMode")?.value;
+        const notes = document.getElementById("payNotes")?.value || "";
+
+        const alertEl = document.getElementById("paymentAlert");
+        if (!customerId) {
+          alertEl.innerHTML = `<div class="alert alert-danger">❌ Customer select karo!</div>`;
+          return;
+        }
+        if (amount <= 0) {
+          alertEl.innerHTML = `<div class="alert alert-danger">❌ Valid amount daliye!</div>`;
+          return;
+        }
+
+        processPayment(customerId, amount, mode, notes);
+        navigateTo("payment");
+        const c = APP_STATE.customers.find((x) => x.id === customerId);
+        showNotif(
+          `✅ ${formatMoney(amount)} payment receive hua ${c?.name} se!`,
+        );
+      }
+
+      function processPayment(customerId, amount, mode, notes = "") {
+        const txn = {
+          id: generateId(),
+          billNumber: generateBillNo(),
+          customerId,
+          type: "payment_in",
+          items: [],
+          subtotal: amount,
+          discount: 0,
+          totalAmount: amount,
+          paidAmount: amount,
+          udhaarAmount: 0,
+          paymentMode: mode,
+          notes,
+          date: new Date().toISOString(),
+          createdAt: new Date().toISOString(),
+        };
+
+        APP_STATE.transactions.push(txn);
+        saveTransactions();
+
+        const custIdx = APP_STATE.customers.findIndex(
+          (c) => c.id === customerId,
+        );
+        if (custIdx !== -1) {
+          APP_STATE.customers[custIdx].balance -= amount;
+          APP_STATE.customers[custIdx].totalPaid += amount;
+          saveCustomers();
+        }
+      }
+
+      // ============================================================
+      //                    STOCK PAGE
+      // ============================================================
+      function renderStock(container) {
+        const stocks = APP_STATE.stocks
+          .map((s) => ({
+            ...s,
+            product: APP_STATE.products.find((p) => p.id === s.productId),
+          }))
+          .filter((s) => s.product && s.product.isActive !== false);
+
+        const lowStocks = stocks.filter(
+          (s) => s.currentStock <= (s.product?.lowStockAlert || 10),
+        );
+        const totalStockValue = stocks.reduce(
+          (sum, s) => sum + s.currentStock * (s.product?.sellingRate || 0),
+          0,
+        );
+
+        container.innerHTML = `
+    ${
+      lowStocks.length > 0
+        ? `
+    <div class="alert alert-warning">
+        ⚠️ Low Stock Alert: ${lowStocks.map((s) => `<strong>${s.product.name}</strong> (${s.currentStock} ${s.product.unit})`).join(", ")}
+    </div>`
+        : ""
+    }
+
+    <div class="grid-3" style="margin-bottom:18px;">
+        <div class="stat-card blue">
+            <span class="stat-icon">📦</span>
+            <div class="stat-info"><h3>${stocks.length}</h3><p>Total Products</p></div>
+        </div>
+        <div class="stat-card red">
+            <span class="stat-icon">⚠️</span>
+            <div class="stat-info"><h3>${lowStocks.length}</h3><p>Low Stock Items</p></div>
+        </div>
+        <div class="stat-card green">
+            <span class="stat-icon">💰</span>
+            <div class="stat-info"><h3>${formatMoney(totalStockValue)}</h3><p>Stock Value</p></div>
+        </div>
+    </div>
+
+    <div class="card" style="padding:14px 18px;margin-bottom:15px;">
+        <div class="flex gap-10" style="flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="showAddStockModal()">➕ Stock Add Karo</button>
+            <button class="btn btn-success" onclick="navigateTo('products')">🌾 Products Manage Karo</button>
+        </div>
+    </div>
+
+    <div class="card" style="padding:0;">
+        <div style="padding:15px 18px;border-bottom:1px solid #eee;">
+            <div class="card-title" style="margin-bottom:0;">📊 Stock Report</div>
+        </div>
+        ${
+          stocks.length === 0
+            ? `
+        <div class="empty-state">
+            <span class="empty-icon">📦</span>
+            <p>Koi product nahi. Pehle product add karo.</p>
+            <button class="btn btn-success" onclick="navigateTo('products')">🌾 Product Add Karo</button>
+        </div>`
+            : `
+        <div class="table-wrap">
+        <table>
+            <thead><tr>
+                <th>Product</th><th>Total Aaya</th><th>Bika</th>
+                <th>Stock</th><th>Value</th><th>Alert</th><th>Action</th>
+            </tr></thead>
+            <tbody>
+                ${stocks
+                  .map((s) => {
+                    const isLow =
+                      s.currentStock <= (s.product.lowStockAlert || 10);
+                    const pct =
+                      s.totalIn > 0
+                        ? Math.min(100, (s.currentStock / s.totalIn) * 100)
+                        : 0;
+                    return `
+                    <tr>
+                        <td>
+                            <div>
+                                <div style="font-weight:600;">${s.product.name}</div>
+                                ${s.product.nameHindi ? `<div style="font-size:11px;color:#888;">${s.product.nameHindi}</div>` : ""}
+                            </div>
+                        </td>
+                        <td>${s.totalIn} ${s.product.unit}</td>
+                        <td><span style="color:#1a73e8;font-weight:500;">${s.totalOut} ${s.product.unit}</span></td>
+                        <td>
+                            <div>
+                                <div style="font-weight:700;font-size:15px;color:${isLow ? "#dc3545" : "#28a745"};">
+                                    ${s.currentStock} ${s.product.unit}
+                                </div>
+                                <div class="stock-bar-wrap" style="margin-top:4px;">
+                                    <div class="stock-bar-bg">
+                                        <div class="stock-bar-fill" style="width:${pct}%;background:${isLow ? "#dc3545" : "#28a745"};"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span style="color:#1a73e8;font-weight:600;">${formatMoney(s.currentStock * s.product.sellingRate)}</span></td>
+                        <td>
+                            <span class="badge ${isLow ? "badge-danger" : "badge-success"}">
+                                ${isLow ? "⚠️ Low" : "✅ OK"}
+                            </span>
+                        </td>
+                        <td>
+                            <button class="btn btn-primary btn-sm" onclick="showAddStockModal('${s.productId}')">
+                                ➕ Add
+                            </button>
+                        </td>
+                    </tr>`;
+                  })
+                  .join("")}
+            </tbody>
+        </table>
+        </div>`
+        }
+    </div>`;
+      }
+
+      function showAddStockModal(productId) {
+        const products = APP_STATE.products.filter((p) => p.isActive !== false);
+
+        const html = `
+    <div class="modal-overlay" id="addStockModal">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h3>➕ Stock Add Karo</h3>
+                <button class="modal-close" onclick="closeModal('addStockModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>🌾 Product *</label>
+                    <select class="form-control" id="asProduct">
+                        <option value="">-- Product Chuniye --</option>
+                        ${products.map((p) => `<option value="${p.id}" ${p.id === productId ? "selected" : ""}>${p.name} (${p.unit})</option>`).join("")}
+                    </select>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>📊 Quantity *</label>
+                        <input type="number" class="form-control" id="asQty" placeholder="0" min="0" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>💰 Buying Rate (₹)</label>
+                        <input type="number" class="form-control" id="asRate" placeholder="0" min="0">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>📝 Note</label>
+                    <input class="form-control" id="asNote" placeholder="Supplier naam, source...">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('addStockModal')">Cancel</button>
+                <button class="btn btn-success" onclick="submitAddStock()">✅ Stock Add Karo</button>
+            </div>
+        </div>
+    </div>`;
+
+        document.body.insertAdjacentHTML("beforeend", html);
+      }
+
+      function submitAddStock() {
+        const productId = document.getElementById("asProduct")?.value;
+        const qty = parseFloat(document.getElementById("asQty")?.value) || 0;
+        const rate = parseFloat(document.getElementById("asRate")?.value) || 0;
+        const note = document.getElementById("asNote")?.value || "";
+
+        if (!productId) {
+          showNotif("Product select karo!", "error");
+          return;
+        }
+        if (qty <= 0) {
+          showNotif("Valid quantity daliye!", "error");
+          return;
+        }
+
+        const stockIdx = APP_STATE.stocks.findIndex(
+          (s) => s.productId === productId,
+        );
+        const product = APP_STATE.products.find((p) => p.id === productId);
+
+        if (stockIdx !== -1) {
+          APP_STATE.stocks[stockIdx].totalIn += qty;
+          APP_STATE.stocks[stockIdx].currentStock += qty;
+        } else {
+          APP_STATE.stocks.push({
+            id: generateId(),
+            productId,
+            totalIn: qty,
+            totalOut: 0,
+            currentStock: qty,
+          });
+        }
+
+        // Buying rate update karo
+        if (rate > 0 && product) {
+          const pIdx = APP_STATE.products.findIndex((p) => p.id === productId);
+          if (pIdx !== -1) APP_STATE.products[pIdx].buyingRate = rate;
+          saveProducts();
+        }
+
+        saveStocks();
+        closeModal("addStockModal");
+        showNotif(
+          `✅ ${product?.name} stock add ho gaya! ${qty} ${product?.unit}`,
+        );
+        navigateTo("stock");
+      }
+
+      // ============================================================
+      //                    PRODUCTS PAGE
+      // ============================================================
+      function renderProducts(container) {
+        const products = APP_STATE.products.filter((p) => p.isActive !== false);
+
+        container.innerHTML = `
+    <div class="card" style="padding:14px 18px;margin-bottom:15px;">
+        <button class="btn btn-success" onclick="showProductForm()">🌾 Naya Product Add Karo</button>
+    </div>
+
+    <div class="card" style="padding:0;">
+        <div style="padding:15px 18px;border-bottom:1px solid #eee;">
+            <div class="card-title" style="margin-bottom:0;">🌾 Products List</div>
+        </div>
+        ${
+          products.length === 0
+            ? `
+        <div class="empty-state">
+            <span class="empty-icon">🌾</span>
+            <p>Koi product nahi hai</p>
+            <button class="btn btn-success" onclick="showProductForm()">➕ Pehla Product Add Karo</button>
+        </div>`
+            : `
+        <div class="table-wrap">
+        <table>
+            <thead><tr>
+                <th>Product</th><th>Category</th><th>Unit</th>
+                <th>Buying Rate</th><th>Selling Rate</th><th>Profit</th><th>Actions</th>
+            </tr></thead>
+            <tbody>
+                ${products
+                  .map((p) => {
+                    const profit = p.sellingRate - p.buyingRate;
+                    const profitPct =
+                      p.buyingRate > 0
+                        ? ((profit / p.buyingRate) * 100).toFixed(1)
+                        : 0;
+                    return `
+                    <tr>
+                        <td>
+                            <div style="font-weight:600;">${p.name}</div>
+                            ${p.nameHindi ? `<div style="font-size:11px;color:#888;">${p.nameHindi}</div>` : ""}
+                        </td>
+                        <td><span class="badge badge-info">${p.category}</span></td>
+                        <td>${p.unit}</td>
+                        <td>${formatMoney(p.buyingRate)}</td>
+                        <td style="color:#1a73e8;font-weight:600;">${formatMoney(p.sellingRate)}</td>
+                        <td>
+                            <span class="profit-pill ${profit >= 0 ? "profit-pos" : "profit-neg"}">
+                                ${formatMoney(profit)} (${profitPct}%)
+                            </span>
+                        </td>
+                        <td>
+                            <div class="flex gap-5">
+                                <button class="btn btn-warning btn-sm" onclick="showProductForm('${p.id}')">✏️</button>
+                                <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">🗑️</button>
+                            </div>
+                        </td>
+                    </tr>`;
+                  })
+                  .join("")}
+            </tbody>
+        </table>
+        </div>`
+        }
+    </div>`;
+      }
+
+      function showProductForm(productId) {
+        const p = productId
+          ? APP_STATE.products.find((x) => x.id === productId)
+          : null;
+
+        const html = `
+    <div class="modal-overlay" id="prodModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>${p ? "✏️ Product Update Karo" : "🌾 Naya Product Add Karo"}</h3>
+                <button class="modal-close" onclick="closeModal('prodModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>📦 Product Naam *</label>
+                        <input class="form-control" id="pfName" placeholder="Jaise: Chawal" value="${p?.name || ""}">
+                    </div>
+                    <div class="form-group">
+                        <label>हिंदी Naam</label>
+                        <input class="form-control" id="pfHindi" placeholder="जैसे: चावल" value="${p?.nameHindi || ""}">
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>📁 Category</label>
+                        <select class="form-control" id="pfCategory">
+                            <option value="anaj" ${p?.category === "anaj" ? "selected" : ""}>Anaj (अनाज)</option>
+                            <option value="dal" ${p?.category === "dal" ? "selected" : ""}>Dal (दाल)</option>
+                            <option value="oil" ${p?.category === "oil" ? "selected" : ""}>Oil (तेल)</option>
+                            <option value="masala" ${p?.category === "masala" ? "selected" : ""}>Masala (मसाला)</option>
+                            <option value="other" ${p?.category === "other" ? "selected" : ""}>Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>⚖️ Unit</label>
+                        <select class="form-control" id="pfUnit">
+                            <option value="quintal" ${p?.unit === "quintal" ? "selected" : ""}>Quintal</option>
+                            <option value="kg" ${p?.unit === "kg" ? "selected" : ""}>KG</option>
+                            <option value="litre" ${p?.unit === "litre" ? "selected" : ""}>Litre</option>
+                            <option value="piece" ${p?.unit === "piece" ? "selected" : ""}>Piece</option>
+                            <option value="bag" ${p?.unit === "bag" ? "selected" : ""}>Bag</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>💸 Buying Rate (₹) *</label>
+                        <input type="number" class="form-control" id="pfBuy" placeholder="0" value="${p?.buyingRate || ""}" oninput="updateProfitPreview()">
+                    </div>
+                    <div class="form-group">
+                        <label>💰 Selling Rate (₹) *</label>
+                        <input type="number" class="form-control" id="pfSell" placeholder="0" value="${p?.sellingRate || ""}" oninput="updateProfitPreview()">
+                    </div>
+                </div>
+                <div id="profitPreview"></div>
+                <div class="form-group">
+                    <label>⚠️ Low Stock Alert (Kitne pe alert aaye)</label>
+                    <input type="number" class="form-control" id="pfAlert" value="${p?.lowStockAlert || 10}" min="0">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('prodModal')">Cancel</button>
+                <button class="btn btn-success" onclick="saveProduct('${productId || ""}')">✅ Save Karo</button>
+            </div>
+        </div>
+    </div>`;
+
+        document.body.insertAdjacentHTML("beforeend", html);
+        updateProfitPreview();
+      }
+
+      function updateProfitPreview() {
+        const buy = parseFloat(document.getElementById("pfBuy")?.value) || 0;
+        const sell = parseFloat(document.getElementById("pfSell")?.value) || 0;
+        const el = document.getElementById("profitPreview");
+        if (!el) return;
+
+        if (buy > 0 && sell > 0) {
+          const profit = sell - buy;
+          const pct = ((profit / buy) * 100).toFixed(1);
+          el.innerHTML = `<div class="alert ${profit >= 0 ? "alert-success" : "alert-danger"}">
+            💰 Profit: ${formatMoney(profit)} per unit (${pct}%)
+        </div>`;
+        } else {
+          el.innerHTML = "";
+        }
+      }
+
+      function saveProduct(productId) {
+        const name = document.getElementById("pfName")?.value.trim();
+        if (!name) {
+          showNotif("Product naam required hai!", "error");
+          return;
+        }
+
+        const data = {
+          name,
+          nameHindi: document.getElementById("pfHindi")?.value.trim(),
+          category: document.getElementById("pfCategory")?.value,
+          unit: document.getElementById("pfUnit")?.value,
+          buyingRate: parseFloat(document.getElementById("pfBuy")?.value) || 0,
+          sellingRate:
+            parseFloat(document.getElementById("pfSell")?.value) || 0,
+          lowStockAlert:
+            parseInt(document.getElementById("pfAlert")?.value) || 10,
+          isActive: true,
+        };
+
+        if (productId) {
+          const idx = APP_STATE.products.findIndex((p) => p.id === productId);
+          if (idx !== -1)
+            APP_STATE.products[idx] = { ...APP_STATE.products[idx], ...data };
+          showNotif("✅ Product update ho gaya!");
+        } else {
+          const newProd = { id: generateId(), ...data };
+          APP_STATE.products.push(newProd);
+
+          // Stock entry bhi banao
+          APP_STATE.stocks.push({
+            id: generateId(),
+            productId: newProd.id,
+            totalIn: 0,
+            totalOut: 0,
+            currentStock: 0,
+          });
+          saveStocks();
+          showNotif(`✅ ${name} product add ho gaya!`);
+        }
+
+        saveProducts();
+        closeModal("prodModal");
+        navigateTo("products");
+      }
+
+      function deleteProduct(productId) {
+        const p = APP_STATE.products.find((x) => x.id === productId);
+        if (!p) return;
+        if (!confirmAction(`${p.name} delete karna chahte ho?`)) return;
+
+        const idx = APP_STATE.products.findIndex((x) => x.id === productId);
+        APP_STATE.products[idx].isActive = false;
+        saveProducts();
+        showNotif("✅ Product delete ho gaya!");
+        navigateTo("products");
+      }
+
+      // ============================================================
+      //                    REPORTS PAGE
+      // ============================================================
+      function renderReports(container) {
+        const now = new Date();
+        const months = [
+          "January",
+          "February",
+          "March",
+          "April",
+          "May",
+          "June",
+          "July",
+          "August",
+          "September",
+          "October",
+          "November",
+          "December",
+        ];
+
+        container.innerHTML = `
+    <!-- Controls -->
+    <div class="card" style="padding:14px 18px;margin-bottom:15px;">
+        <div class="filter-row">
+            <div class="form-group" style="margin-bottom:0;">
+                <label style="font-size:12px;">Month</label>
+                <select class="form-control" id="rMonth" onchange="updateReports()">
+                    ${months.map((m, i) => `<option value="${i}" ${i === now.getMonth() ? "selected" : ""}>${m}</option>`).join("")}
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label style="font-size:12px;">Year</label>
+                <select class="form-control" id="rYear" onchange="updateReports()">
+                    ${[2023, 2024, 2025].map((y) => `<option value="${y}" ${y === now.getFullYear() ? "selected" : ""}>${y}</option>`).join("")}
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div id="reportContent"></div>`;
+
+        updateReports();
+      }
+
+      function updateReports() {
+        const month = parseInt(document.getElementById("rMonth")?.value);
+        const year = parseInt(document.getElementById("rYear")?.value);
+        const container = document.getElementById("reportContent");
+        if (!container) return;
+
+        const saleTxns = APP_STATE.transactions.filter((t) => {
+          const d = new Date(t.date);
+          return (
+            t.type === "sale" &&
+            d.getMonth() === month &&
+            d.getFullYear() === year
+          );
+        });
+
+        const paymentTxns = APP_STATE.transactions.filter((t) => {
+          const d = new Date(t.date);
+          return (
+            t.type === "payment_in" &&
+            d.getMonth() === month &&
+            d.getFullYear() === year
+          );
+        });
+
+        const totalSale = saleTxns.reduce((s, t) => s + t.totalAmount, 0);
+        const totalCash =
+          saleTxns.reduce((s, t) => s + t.paidAmount, 0) +
+          paymentTxns.reduce((s, t) => s + t.paidAmount, 0);
+        const totalUdhaar = saleTxns.reduce((s, t) => s + t.udhaarAmount, 0);
+        const totalBills = saleTxns.length;
+
+        // Daily sales
+        const dailyMap = {};
+        saleTxns.forEach((t) => {
+          const day = new Date(t.date).getDate();
+          dailyMap[day] = (dailyMap[day] || 0) + t.totalAmount;
+        });
+
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const dailyData = Array.from({ length: daysInMonth }, (_, i) => ({
+          day: i + 1,
+          sale: dailyMap[i + 1] || 0,
+        }));
+
+        const maxSale = Math.max(...dailyData.map((d) => d.sale), 1);
+
+        // Product wise
+        const productMap = {};
+        saleTxns.forEach((t) => {
+          (t.items || []).forEach((item) => {
+            const key = item.productName || "Other";
+            if (!productMap[key]) productMap[key] = { qty: 0, amount: 0 };
+            productMap[key].qty += parseFloat(item.quantity) || 0;
+            productMap[key].amount += item.amount || 0;
+          });
+        });
+
+        const productData = Object.entries(productMap).sort(
+          (a, b) => b[1].amount - a[1].amount,
+        );
+
+        // Profit calculation (rough)
+        let totalProfit = 0;
+        saleTxns.forEach((t) => {
+          (t.items || []).forEach((item) => {
+            if (item.productId) {
+              const prod = APP_STATE.products.find(
+                (p) => p.id === item.productId,
+              );
+              if (prod) {
+                totalProfit +=
+                  (prod.sellingRate - prod.buyingRate) *
+                  (parseFloat(item.quantity) || 0);
+              }
+            }
+          });
+        });
+
+        const months = [
+          "Jan",
+          "Feb",
+          "Mar",
+          "Apr",
+          "May",
+          "Jun",
+          "Jul",
+          "Aug",
+          "Sep",
+          "Oct",
+          "Nov",
+          "Dec",
+        ];
+
+        container.innerHTML = `
+    <!-- Summary Stats -->
+    <div class="stats-grid">
+        <div class="stat-card green">
+            <span class="stat-icon">💰</span>
+            <div class="stat-info"><h3>${formatMoney(totalSale)}</h3><p>Total Sale</p></div>
+        </div>
+        <div class="stat-card blue">
+            <span class="stat-icon">💵</span>
+            <div class="stat-info"><h3>${formatMoney(totalCash)}</h3><p>Cash Mila</p></div>
+        </div>
+        <div class="stat-card red">
+            <span class="stat-icon">⚠️</span>
+            <div class="stat-info"><h3>${formatMoney(totalUdhaar)}</h3><p>Udhaar Bacha</p></div>
+        </div>
+        <div class="stat-card purple">
+            <span class="stat-icon">📊</span>
+            <div class="stat-info"><h3>${formatMoney(totalProfit)}</h3><p>Est. Profit</p></div>
+        </div>
+    </div>
+
+    <!-- Daily Chart -->
+    <div class="card">
+        <div class="card-title">📊 Daily Sale — ${months[month]} ${year}</div>
+        ${
+          totalSale === 0
+            ? `
+        <div class="empty-state"><span class="empty-icon">📊</span><p>Is mahine koi sale nahi</p></div>`
+            : `
+        <div class="chart-container">
+            ${dailyData
+              .map(
+                (d) => `
+            <div class="chart-bar-wrap" title="${d.day} ${months[month]}: ${formatMoney(d.sale)}">
+                <div class="chart-bar-label">${d.sale > 0 ? (d.sale / 1000).toFixed(0) + "k" : ""}</div>
+                <div class="chart-bar" style="height:${Math.max(4, (d.sale / maxSale) * 140)}px;opacity:${d.sale > 0 ? 1 : 0.3};"></div>
+                <div class="chart-bar-label">${d.day}</div>
+            </div>`,
+              )
+              .join("")}
+        </div>`
+        }
+    </div>
+
+    <div class="grid-2">
+        <!-- Product Wise Sale -->
+        <div class="card">
+            <div class="card-title">🌾 Product Wise Sale</div>
+            ${
+              productData.length === 0
+                ? `<div class="empty-state"><span class="empty-icon">🌾</span><p>Koi data nahi</p></div>`
+                : productData
+                    .map(
+                      ([name, data]) => `
+                <div class="info-row">
+                    <div>
+                        <div style="font-weight:600;font-size:13px;">${name}</div>
+                        <div style="color:#888;font-size:11px;">${data.qty.toFixed(2)} units</div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div class="amt-positive" style="font-size:13px;">${formatMoney(data.amount)}</div>
+                        <div style="font-size:10px;color:#888;">${totalSale > 0 ? ((data.amount / totalSale) * 100).toFixed(1) + "%" : ""}</div>
+                    </div>
+                </div>
+            `,
+                    )
+                    .join("")
+            }
+        </div>
+
+        <!-- Summary Details -->
+        <div class="card">
+            <div class="card-title">📋 Summary Details</div>
+            <div class="info-row">
+                <span class="info-label">📅 Period</span>
+                <span class="info-value">${months[month]} ${year}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">🧾 Total Bills</span>
+                <span class="info-value">${totalBills}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">💰 Total Sale</span>
+                <span class="info-value amt-positive">${formatMoney(totalSale)}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">💵 Cash Received</span>
+                <span class="info-value amt-positive">${formatMoney(totalCash)}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">⚠️ Udhaar Pending</span>
+                <span class="info-value amt-negative">${formatMoney(totalUdhaar)}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">📊 Avg Bill</span>
+                <span class="info-value">${totalBills > 0 ? formatMoney(totalSale / totalBills) : "₹0"}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">💹 Est. Profit</span>
+                <span class="info-value amt-positive">${formatMoney(totalProfit)}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Daily Detail Table -->
+    <div class="card" style="padding:0;">
+        <div style="padding:15px 18px;border-bottom:1px solid #eee;">
+            <div class="card-title" style="margin-bottom:0;">📅 Daily Breakdown</div>
+        </div>
+        ${
+          saleTxns.length === 0
+            ? `<div class="empty-state"><span class="empty-icon">📭</span><p>Koi transaction nahi</p></div>`
+            : `
+        <div class="table-wrap">
+        <table>
+            <thead><tr><th>Bill No</th><th>Customer</th><th>Amount</th><th>Paid</th><th>Udhaar</th><th>Mode</th><th>Date</th><th>Bill</th></tr></thead>
+            <tbody>
+                ${[...saleTxns]
+                  .sort((a, b) => new Date(b.date) - new Date(a.date))
+                  .map((t) => {
+                    const c = APP_STATE.customers.find(
+                      (x) => x.id === t.customerId,
+                    );
+                    return `<tr>
+                        <td><strong>${t.billNumber}</strong></td>
+                        <td>${c?.name || "N/A"}</td>
+                        <td class="amt-positive">${formatMoney(t.totalAmount)}</td>
+                        <td>${formatMoney(t.paidAmount)}</td>
+                        <td class="${t.udhaarAmount > 0 ? "amt-negative" : ""}">${formatMoney(t.udhaarAmount)}</td>
+                        <td><span class="badge badge-info">${t.paymentMode}</span></td>
+                        <td>${formatDate(t.date)}</td>
+                        <td><button class="btn btn-primary btn-sm" onclick="showBillModal('${t.id}')">🖨️</button></td>
+                    </tr>`;
+                  })
+                  .join("")}
+            </tbody>
+        </table>
+        </div>`
+        }
+    </div>`;
+      }
+
+      // ============================================================
+      //                    TRANSACTIONS PAGE
+      // ============================================================
+      function renderTransactions(container) {
+        container.innerHTML = `
+    <div class="card" style="padding:14px 18px;margin-bottom:15px;">
+        <div class="filter-row">
+            <div class="search-box" style="flex:1;min-width:180px;position:relative;">
+                <span class="search-icon">🔍</span>
+                <input type="text" class="form-control" id="txSearch"
+                    placeholder="Bill number ya customer..."
+                    oninput="filterTransactions()" style="padding-left:36px;">
+            </div>
+            <select class="form-control" id="txTypeFilter" onchange="filterTransactions()" style="width:140px;">
+                <option value="all">Sab</option>
+                <option value="sale">Sale</option>
+                <option value="payment_in">Payment</option>
+            </select>
+            <input type="date" class="form-control" id="txDateFilter" onchange="filterTransactions()" style="width:150px;">
+        </div>
+    </div>
+
+    <div class="card" style="padding:0;">
+        <div id="txList"></div>
+    </div>`;
+
+        filterTransactions();
+      }
+
+      function filterTransactions() {
+        const search = (
+          document.getElementById("txSearch")?.value || ""
+        ).toLowerCase();
+        const type = document.getElementById("txTypeFilter")?.value || "all";
+        const date = document.getElementById("txDateFilter")?.value;
+
+        let txns = [...APP_STATE.transactions].sort(
+          (a, b) => new Date(b.date) - new Date(a.date),
+        );
+
+        if (type !== "all") txns = txns.filter((t) => t.type === type);
+        if (date)
+          txns = txns.filter(
+            (t) => new Date(t.date).toISOString().split("T")[0] === date,
+          );
+        if (search) {
+          txns = txns.filter((t) => {
+            const cust = APP_STATE.customers.find((c) => c.id === t.customerId);
+            return (
+              t.billNumber.toLowerCase().includes(search) ||
+              (cust?.name || "").toLowerCase().includes(search)
+            );
+          });
+        }
+
+        const el = document.getElementById("txList");
+        if (!el) return;
+
+        if (txns.length === 0) {
+          el.innerHTML = `<div class="empty-state"><span class="empty-icon">🧾</span><p>Koi transaction nahi mili</p></div>`;
+          return;
+        }
+
+        el.innerHTML = `
+    <div class="table-wrap">
+    <table>
+        <thead><tr>
+            <th>Bill No</th><th>Customer</th><th>Type</th>
+            <th>Amount</th><th>Paid</th><th>Udhaar</th><th>Mode</th><th>Date</th><th>Actions</th>
+        </tr></thead>
+        <tbody>
+            ${txns
+              .map((t) => {
+                const cust = APP_STATE.customers.find(
+                  (c) => c.id === t.customerId,
+                );
+                return `<tr>
+                    <td><strong>${t.billNumber}</strong></td>
+                    <td>
+                        <div style="font-weight:500;">${cust?.name || "N/A"}</div>
+                        <div style="font-size:11px;color:#888;">${cust?.village || ""}</div>
+                    </td>
+                    <td><span class="badge ${t.type === "sale" ? "badge-success" : t.type === "payment_in" ? "badge-info" : "badge-warning"}">
+                        ${t.type === "sale" ? "🛒 Sale" : t.type === "payment_in" ? "💵 Payment" : "📤 Out"}
+                    </span></td>
+                    <td class="amt-positive">${formatMoney(t.totalAmount)}</td>
+                    <td>${formatMoney(t.paidAmount)}</td>
+                    <td class="${t.udhaarAmount > 0 ? "amt-negative" : ""}">${formatMoney(t.udhaarAmount)}</td>
+                    <td><span class="badge badge-primary">${t.paymentMode}</span></td>
+                    <td>${formatDate(t.date)}</td>
+                    <td>
+                        <div class="flex gap-5">
+                            ${t.type === "sale" ? `<button class="btn btn-primary btn-sm" onclick="showBillModal('${t.id}')">🖨️ Bill</button>` : ""}
+                        </div>
+                    </td>
+                </tr>`;
+              })
+              .join("")}
+        </tbody>
+    </table>
+    </div>`;
+      }
+
+      // ============================================================
+      //                    VOICE ENTRY PAGE
+      // ============================================================
+      function renderVoice(container) {
+        container.innerHTML = `
+    <div class="card">
+        <div class="card-title">🎤 Voice Entry System</div>
+        <p style="color:#888;font-size:13px;margin-bottom:20px;">
+            Bol ke entry karo! Example: "Ramesh ne 5 quintal chawal liya 2200 mein"
+        </p>
+
+        <div class="text-center" style="margin-bottom:20px;">
+            <button class="voice-btn" id="voiceBtn" onclick="toggleVoice()">🎤</button>
+            <p style="margin-top:10px;color:#555;font-size:13px;" id="voiceStatus">
+                Click karo aur bolo
+            </p>
+        </div>
+
+        <div id="voiceResult" style="display:none;background:#f0f4ff;border-radius:10px;padding:15px;margin-bottom:15px;border:2px solid #1a73e8;">
+            <p style="font-weight:600;color:#1a73e8;margin-bottom:8px;">📋 Aapne kaha:</p>
+            <p id="voiceTranscript" style="font-size:15px;color:#333;"></p>
+        </div>
+
+        <div id="voiceParsed" style="display:none;background:#fff3cd;border-radius:10px;padding:15px;margin-bottom:15px;">
+            <p style="font-weight:600;color:#856404;margin-bottom:10px;">🧠 Samjha gaya:</p>
+            <div id="voiceParsedContent"></div>
+            <button class="btn btn-success mt-10" onclick="applyVoiceEntry()">✅ Apply Karo aur Sale Page Jao</button>
+        </div>
+
+        <hr class="divider">
+        <div class="card-title">💡 Examples:</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+            ${[
+              '"Ramesh ne 5 quintal chawal liya 2200 mein"',
+              '"Suresh se 10 quintal gehu liya 1900 mein"',
+              '"Mahesh ne 3 bag dal chana liya 5000 mein"',
+            ]
+              .map(
+                (ex) => `
+                <div style="background:#f8f9fa;padding:10px 14px;border-radius:8px;font-size:13px;cursor:pointer;color:#555;"
+                    onclick="document.getElementById('manualVoice').value='${ex.replace(/"/g, "")}';parseManualVoice();">
+                    🗣️ ${ex}
+                </div>`,
+              )
+              .join("")}
+        </div>
+
+        <div class="form-group mt-10">
+            <label>✍️ Ya Text Likho (Voice nahi chal raha?):</label>
+            <div class="input-group">
+                <div class="form-group">
+                    <input class="form-control" id="manualVoice" placeholder="Ramesh ne 5 quintal chawal liya 2200 mein">
+                </div>
+                <button class="btn btn-primary" onclick="parseManualVoice()">Parse Karo</button>
+            </div>
+        </div>
+    </div>`;
+      }
+
+      let voiceRecognition = null;
+      let voiceParsedData = null;
+
+      function toggleVoice() {
+        const btn = document.getElementById("voiceBtn");
+        const status = document.getElementById("voiceStatus");
+
+        if (
+          !("webkitSpeechRecognition" in window) &&
+          !("SpeechRecognition" in window)
+        ) {
+          showNotif(
+            "Aapka browser voice support nahi karta! Text use karo.",
+            "error",
+          );
+          return;
+        }
+
+        if (voiceRecognition) {
+          voiceRecognition.stop();
+          voiceRecognition = null;
+          btn.classList.remove("recording");
+          btn.textContent = "🎤";
+          if (status) status.textContent = "Click karo aur bolo";
+          return;
+        }
+
+        const SR = window.webkitSpeechRecognition || window.SpeechRecognition;
+        voiceRecognition = new SR();
+        voiceRecognition.lang = "hi-IN";
+        voiceRecognition.continuous = false;
+        voiceRecognition.interimResults = true;
+
+        btn.classList.add("recording");
+        btn.textContent = "🔴";
+        if (status) status.textContent = "🔴 Sun raha hai... bolo!";
+
+        voiceRecognition.onresult = (e) => {
+          const text = e.results[0][0].transcript;
+          const resultEl = document.getElementById("voiceResult");
+          const transcriptEl = document.getElementById("voiceTranscript");
+          if (resultEl) resultEl.style.display = "block";
+          if (transcriptEl) transcriptEl.textContent = text;
+
+          if (e.results[0].isFinal) {
+            parseVoiceText(text);
+          }
+        };
+
+        voiceRecognition.onend = () => {
+          btn.classList.remove("recording");
+          btn.textContent = "🎤";
+          if (status) status.textContent = "Click karo aur bolo";
+          voiceRecognition = null;
+        };
+
+        voiceRecognition.onerror = (e) => {
+          showNotif(`Voice error: ${e.error}`, "error");
+          btn.classList.remove("recording");
+          btn.textContent = "🎤";
+          voiceRecognition = null;
+        };
+
+        voiceRecognition.start();
+      }
+
+      function parseManualVoice() {
+        const text = document.getElementById("manualVoice")?.value.trim();
+        if (!text) return;
+        const resultEl = document.getElementById("voiceResult");
+        const transcriptEl = document.getElementById("voiceTranscript");
+        if (resultEl) resultEl.style.display = "block";
+        if (transcriptEl) transcriptEl.textContent = text;
+        parseVoiceText(text);
+      }
+
+      function parseVoiceText(text) {
+        const lower = text.toLowerCase();
+        const result = { customerName: null, items: [], rawText: text };
+
+        // Customer name (before "ne")
+        const neMatch = lower.match(/^(.+?)\s+ne\s+/);
+        if (neMatch) result.customerName = neMatch[1].trim();
+
+        // Numbers
+        const numbers = text.match(/\d+(\.\d+)?/g) || [];
+
+        // Items
+        const itemMap = {
+          chawal: "Chawal",
+          rice: "Chawal",
+          gehu: "Gehu",
+          wheat: "Gehu",
+          gahu: "Gehu",
+          dal: "Dal Chana",
+          chana: "Dal Chana",
+          sarso: "Sarso",
+          mustard: "Sarso",
+          atta: "Atta",
+          maida: "Maida",
+          sugar: "Chini",
+          chini: "Chini",
+        };
+
+        const unitMap = {
+          quintal: "quintal",
+          kwinta: "quintal",
+          kuwinta: "quintal",
+          kg: "kg",
+          kilo: "kg",
+          kilogram: "kg",
+          litre: "litre",
+          liter: "litre",
+          bag: "bag",
+          piece: "piece",
+        };
+
+        let foundItem = null;
+        let foundUnit = "quintal";
+
+        for (const [key, val] of Object.entries(itemMap)) {
+          if (lower.includes(key)) {
+            foundItem = val;
+            break;
+          }
+        }
+
+        for (const [key, val] of Object.entries(unitMap)) {
+          if (lower.includes(key)) {
+            foundUnit = val;
+            break;
+          }
+        }
+
+        if (foundItem && numbers.length >= 2) {
+          const qty = parseFloat(numbers[0]);
+          const rate = parseFloat(numbers[1]);
+          result.items = [
+            {
+              id: generateId(),
+              productName: foundItem,
+              productId:
+                APP_STATE.products.find((p) => p.name === foundItem)?.id || "",
+              quantity: qty,
+              rate: rate,
+              unit: foundUnit,
+              amount: qty * rate,
+            },
+          ];
+        }
+
+        voiceParsedData = result;
+
+        const parsedEl = document.getElementById("voiceParsed");
+        const parsedContent = document.getElementById("voiceParsedContent");
+
+        if (parsedEl) parsedEl.style.display = "block";
+        if (parsedContent) {
+          parsedContent.innerHTML = `
+            <div class="info-row">
+                <span class="info-label">👤 Customer:</span>
+                <span class="info-value">${result.customerName || "Nahi mila"}</span>
+            </div>
+            ${result.items
+              .map(
+                (item) => `
+            <div class="info-row">
+                <span class="info-label">🌾 Item:</span>
+                <span class="info-value">${item.productName} — ${item.quantity} ${item.unit} @ ₹${item.rate} = ${formatMoney(item.amount)}</span>
+            </div>`,
+              )
+              .join("")}
+        `;
+        }
+      }
+
+      function applyVoiceEntry() {
+        if (!voiceParsedData) return;
+
+        // Sale page par navigate karo with prefilled data
+        navigateTo("sale");
+
+        setTimeout(() => {
+          // Customer select karne ki koshish karo
+          if (voiceParsedData.customerName) {
+            const cust = APP_STATE.customers.find((c) =>
+              c.name
+                .toLowerCase()
+                .includes(voiceParsedData.customerName.toLowerCase()),
+            );
+            const custSelect = document.getElementById("saleCustomer");
+            if (cust && custSelect) custSelect.value = cust.id;
+          }
+
+          // Items fill karo
+          if (voiceParsedData.items.length > 0) {
+            saleItems = voiceParsedData.items;
+            renderSaleItems();
+          }
+        }, 100);
+
+        showNotif("✅ Voice data apply ho gaya! Sale form check karo.");
+      }
+
+      // ============================================================
+      //                    SETTINGS PAGE
+      // ============================================================
+      function renderSettings(container) {
+        const user = APP_STATE.currentUser;
+
+        container.innerHTML = `
+    <div class="grid-2">
+        <!-- Profile Settings -->
+        <div class="card">
+            <div class="card-title">👤 Profile Settings</div>
+            <div class="form-group">
+                <label>👤 Naam</label>
+                <input class="form-control" id="setName" value="${user.name || ""}">
+            </div>
+            <div class="form-group">
+                <label>🏪 Dukan Ka Naam</label>
+                <input class="form-control" id="setShop" value="${user.shopName || ""}">
+            </div>
+            <div class="form-group">
+                <label>📱 Mobile</label>
+                <input class="form-control" id="setMobile" value="${user.mobile || ""}" disabled
+                    style="background:#f8f9fa;color:#888;">
+            </div>
+            <div class="form-group">
+                <label>📍 Address</label>
+                <input class="form-control" id="setAddress" value="${user.address || ""}">
+            </div>
+            <button class="btn btn-primary" onclick="saveSettings()">✅ Save Karo</button>
+        </div>
+
+        <!-- App Info -->
+        <div>
+            <div class="card">
+                <div class="card-title">📊 App Statistics</div>
+                <div class="info-row"><span class="info-label">👥 Customers</span><span class="info-value">${APP_STATE.customers.filter((c) => c.isActive !== false).length}</span></div>
+                <div class="info-row"><span class="info-label">🧾 Transactions</span><span class="info-value">${APP_STATE.transactions.length}</span></div>
+                <div class="info-row"><span class="info-label">🌾 Products</span><span class="info-value">${APP_STATE.products.filter((p) => p.isActive !== false).length}</span></div>
+                <div class="info-row"><span class="info-label">💾 Data Size</span><span class="info-value">${(JSON.stringify(APP_STATE).length / 1024).toFixed(1)} KB</span></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">💾 Data Management</div>
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                    <button class="btn btn-info" onclick="exportData()">📤 Data Export Karo (JSON)</button>
+                    <button class="btn btn-warning" onclick="importData()">📥 Data Import Karo</button>
+                    <button class="btn btn-danger" onclick="clearAllData()">🗑️ Sab Data Delete Karo</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">ℹ️ App Info</div>
+                <div class="info-row"><span class="info-label">App Version</span><span class="info-value">v1.0.0</span></div>
+                <div class="info-row"><span class="info-label">Built With</span><span class="info-value">HTML + CSS + JS</span></div>
+                <div class="info-row"><span class="info-label">Data Storage</span><span class="info-value">LocalStorage</span></div>
+                <div class="info-row"><span class="info-label">Made For</span><span class="info-value">🏪 Smart Baniya</span></div>
+            </div>
+        </div>
+    </div>`;
+      }
+
+      function saveSettings() {
+        const name = document.getElementById("setName")?.value.trim();
+        const shopName = document.getElementById("setShop")?.value.trim();
+        const address = document.getElementById("setAddress")?.value.trim();
+
+        if (!name || !shopName) {
+          showNotif("Naam aur Dukan naam required hai!", "error");
+          return;
+        }
+
+        APP_STATE.currentUser = {
+          ...APP_STATE.currentUser,
+          name,
+          shopName,
+          address,
+        };
+        saveUser();
+
+        // All users update karo
+        const users = DB.get("all_users") || [];
+        const idx = users.findIndex((u) => u.id === APP_STATE.currentUser.id);
+        if (idx !== -1) {
+          users[idx] = { ...users[idx], name, shopName, address };
+          DB.set("all_users", users);
+        }
+
+        showNotif("✅ Settings save ho gayi!");
+
+        // Sidebar logo update
+        const shopNameEl = document.querySelector(".sidebar-logo p");
+        if (shopNameEl) shopNameEl.textContent = shopName;
+        const userNameEl = document.querySelector(".user-name");
+        if (userNameEl) userNameEl.textContent = name;
+      }
+
+      function exportData() {
+        const data = {
+          exportDate: new Date().toISOString(),
+          user: APP_STATE.currentUser,
+          customers: APP_STATE.customers,
+          products: APP_STATE.products,
+          transactions: APP_STATE.transactions,
+          stocks: APP_STATE.stocks,
+        };
+        const blob = new Blob([JSON.stringify(data, null, 2)], {
+          type: "application/json",
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `BaniyaData_${new Date().toLocaleDateString("en-IN").replace(/\//g, "-")}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showNotif("✅ Data export ho gaya!");
+      }
+
+      function importData() {
+        const input = document.createElement("input");
+        input.type = "file";
+        input.accept = ".json";
+        input.onchange = (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              const data = JSON.parse(ev.target.result);
+              if (data.customers) {
+                APP_STATE.customers = data.customers;
+                saveCustomers();
+              }
+              if (data.products) {
+                APP_STATE.products = data.products;
+                saveProducts();
+              }
+              if (data.transactions) {
+                APP_STATE.transactions = data.transactions;
+                saveTransactions();
+              }
+              if (data.stocks) {
+                APP_STATE.stocks = data.stocks;
+                saveStocks();
+              }
+              showNotif("✅ Data import ho gaya!");
+              navigateTo("dashboard");
+            } catch {
+              showNotif("Invalid file!", "error");
+            }
+          };
+          reader.readAsText(file);
+        };
+        input.click();
+      }
+
+      function clearAllData() {
+        if (!confirmAction("Sab data delete ho jayega! Pakka karna chahte ho?"))
+          return;
+        if (
+          !confirmAction(
+            "LAST CHANCE! Sab customers, transactions sab delete ho jayega?",
+          )
+        )
+          return;
+
+        APP_STATE.customers = [];
+        APP_STATE.products = [];
+        APP_STATE.transactions = [];
+        APP_STATE.stocks = [];
+        saveCustomers();
+        saveProducts();
+        saveTransactions();
+        saveStocks();
+        showNotif("Sab data delete ho gaya!", "warning");
+        navigateTo("dashboard");
+      }
+
+      // ============================================================
+      //                    BILL MODAL
+      // ============================================================
+      function showBillModal(transactionId) {
+        const t = APP_STATE.transactions.find((x) => x.id === transactionId);
+        if (!t) return;
+
+        const cust = APP_STATE.customers.find((c) => c.id === t.customerId);
+        const user = APP_STATE.currentUser;
+
+        const html = `
+    <div class="modal-overlay" id="billModal">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h3>🖨️ Bill / Raseed</h3>
+                <button class="modal-close" onclick="closeModal('billModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <!-- Bill Content -->
+                <div id="billContent" style="font-family:'Courier New',monospace;font-size:13px;padding:10px;border:1px solid #ddd;border-radius:8px;">
+                    <div style="text-align:center;border-bottom:2px dashed #333;padding-bottom:10px;margin-bottom:10px;">
+                        <h3 style="margin:0;font-size:16px;">${user.shopName}</h3>
+                        <p style="margin:2px 0;font-size:11px;">${user.address || ""}</p>
+                        <p style="margin:2px 0;font-size:11px;">📱 ${user.mobile}</p>
+                    </div>
+
+                    <div style="margin-bottom:8px;">
+                        <p style="margin:2px 0;"><strong>Bill No:</strong> ${t.billNumber}</p>
+                        <p style="margin:2px 0;"><strong>Date:</strong> ${formatDate(t.date)}</p>
+                        <p style="margin:2px 0;"><strong>Customer:</strong> ${cust?.name || "N/A"}</p>
+                        ${cust?.mobile ? `<p style="margin:2px 0;"><strong>Mobile:</strong> ${cust.mobile}</p>` : ""}
+                        ${cust?.village ? `<p style="margin:2px 0;"><strong>Village:</strong> ${cust.village}</p>` : ""}
+                    </div>
+
+                    <div style="border-top:1px dashed #333;border-bottom:1px dashed #333;padding:8px 0;margin-bottom:8px;">
+                        <div style="display:grid;grid-template-columns:3fr 1fr 1fr 1fr;gap:4px;font-weight:bold;font-size:11px;margin-bottom:6px;">
+                            <span>Item</span><span>Qty</span><span>Rate</span><span style="text-align:right;">Amount</span>
+                        </div>
+                        ${(t.items || [])
+                          .map(
+                            (item) => `
+                        <div style="display:grid;grid-template-columns:3fr 1fr 1fr 1fr;gap:4px;font-size:11px;margin-bottom:4px;">
+                            <span>${item.productName}</span>
+                            <span>${item.quantity}${item.unit || ""}</span>
+                            <span>₹${item.rate}</span>
+                            <span style="text-align:right;">${formatMoney(item.amount)}</span>
+                        </div>`,
+                          )
+                          .join("")}
+                    </div>
+
+                    ${
+                      t.discount > 0
+                        ? `<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>Subtotal:</span><span>${formatMoney(t.subtotal)}</span></div>
+                    <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>Discount:</span><span>-${formatMoney(t.discount)}</span></div>`
+                        : ""
+                    }
+
+                    <div style="display:flex;justify-content:space-between;font-weight:bold;font-size:15px;border-top:1px dashed #333;padding-top:8px;margin-top:4px;">
+                        <span>TOTAL:</span><span>${formatMoney(t.totalAmount)}</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:4px;">
+                        <span>Paid (${t.paymentMode}):</span><span>${formatMoney(t.paidAmount)}</span>
+                    </div>
+                    ${
+                      t.udhaarAmount > 0
+                        ? `<div style="display:flex;justify-content:space-between;font-size:12px;color:#dc3545;font-weight:bold;margin-top:4px;">
+                        <span>Baaki (Udhaar):</span><span>${formatMoney(t.udhaarAmount)}</span>
+                    </div>`
+                        : ""
+                    }
+
+                    <div style="text-align:center;margin-top:12px;border-top:1px dashed #333;padding-top:10px;font-size:11px;color:#666;">
+                        Dhanyawad! Fir aana 🙏
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('billModal')">Close</button>
+                <button class="btn btn-primary" onclick="printBill()">🖨️ Print Karo</button>
+                <button class="btn btn-success" onclick="downloadBillTxt('${transactionId}')">💾 Save Karo</button>
+            </div>
+        </div>
+    </div>`;
+
+        document.body.insertAdjacentHTML("beforeend", html);
+      }
+
+      function printBill() {
+        const billContent = document.getElementById("billContent").innerHTML;
+        const printWindow = window.open("", "_blank");
+        printWindow.document.write(`
+        <html><head><title>Bill Print</title>
+        <style>
+            body { font-family: 'Courier New', monospace; font-size: 13px; padding: 15px; max-width: 320px; margin: 0 auto; }
+            @media print { body { padding: 0; } }
+        </style></head>
+        <body>${billContent}</body></html>
+    `);
+        printWindow.document.close();
+        printWindow.print();
+      }
+
+      function downloadBillTxt(transactionId) {
+        const t = APP_STATE.transactions.find((x) => x.id === transactionId);
+        const cust = APP_STATE.customers.find((c) => c.id === t?.customerId);
+        const user = APP_STATE.currentUser;
+
+        let text = `
+${user.shopName}
+${user.address || ""}
+Mobile: ${user.mobile}
+================================
+Bill No: ${t?.billNumber}
+Date: ${formatDate(t?.date)}
+Customer: ${cust?.name || "N/A"}
+Mobile: ${cust?.mobile || ""}
+Village: ${cust?.village || ""}
+================================
+Item         Qty    Rate    Amount`;
+
+        (t?.items || []).forEach((item) => {
+          text += `\n${item.productName.padEnd(12)} ${String(item.quantity).padEnd(6)} ${String("₹" + item.rate).padEnd(7)} ${formatMoney(item.amount)}`;
+        });
+
+        text += `
+================================
+TOTAL: ${formatMoney(t?.totalAmount)}
+Paid (${t?.paymentMode}): ${formatMoney(t?.paidAmount)}
+${t?.udhaarAmount > 0 ? `Baaki: ${formatMoney(t?.udhaarAmount)}` : ""}
+================================
+Dhanyawad! Fir aana 🙏`;
+
+        const blob = new Blob([text], { type: "text/plain; charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `Bill_${t?.billNumber}.txt`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showNotif("✅ Bill save ho gaya!");
+      }
+
+      // ============================================================
+      //                    MODAL HELPERS
+      // ============================================================
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.remove();
+      }
+
+      // Click outside to close modals
+      document.addEventListener("click", (e) => {
+        if (e.target.classList.contains("modal-overlay")) {
+          e.target.remove();
+        }
+      });
+
+      // Keyboard ESC to close
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          const modal = document.querySelector(".modal-overlay");
+          if (modal) modal.remove();
+        }
+      });
+
+      // ============================================================
+      //                    START APP
+      // ============================================================
+      renderApp();
+    </script>
+  </body>
+</html>
